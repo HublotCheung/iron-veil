@@ -21,6 +21,7 @@
       energy: 100,
       charge: training ? 100 : 20,
       guard: false,
+      crouch: false,
       grounded: true,
       moving: false,
       stun: 0,
@@ -143,7 +144,7 @@
         if (
           Math.min(old, p.x) <= target.x + 25 &&
           Math.max(old, p.x) >= target.x - 25 &&
-          p.y > target.y - 93 &&
+          p.y > target.y - (target.crouch ? 45 : 93) &&
           p.y < target.y
         ) {
           this.hit(target, this.fighters[p.owner], p.damage, old, "shot");
@@ -195,6 +196,12 @@
         if (!f.energy) this.breakGuard(f);
       } else f.energy = Math.min(100, f.energy + (f.stun > 0 ? 8 : 22) * dt);
       const canAct = f.stun <= 0 && !f.guard && f.ultimate <= 0;
+      f.crouch =
+        !!input.crouch &&
+        f.grounded &&
+        f.stun <= 0 &&
+        f.dash <= 0 &&
+        f.ultimate <= 0;
       const movement = clamp(input.move || 0, -1, 1);
       if (canAct && input.ult && !f.lastUlt && f.charge >= 100)
         this.cast(f, other);
@@ -202,6 +209,7 @@
         if (input.jump && !f.lastJump && f.grounded) {
           f.vy = -395;
           f.grounded = false;
+          f.crouch = false;
           this.events.push({ type: "jump", x: f.x, y: f.y, id: f.id });
         }
         if (
@@ -213,6 +221,7 @@
         ) {
           f.energy -= 22;
           f.dash = 0.16;
+          f.crouch = false;
           f.dashDir = movement || f.facing;
           f.dashCooldown = 0.72;
           this.events.push({ type: "dash", x: f.x, y: f.y - 40, id: f.id });
@@ -234,7 +243,7 @@
           f.shotCooldown = 0.46;
           this.projectiles.push({
             x: f.x + f.facing * 38,
-            y: f.y - 56,
+            y: f.y - (f.crouch ? 28 : 56),
             vx: f.facing * 530,
             owner: f.id,
             life: 2,
@@ -243,7 +252,7 @@
           this.events.push({
             type: "shoot",
             x: f.x + f.facing * 40,
-            y: f.y - 56,
+            y: f.y - (f.crouch ? 28 : 56),
             id: f.id,
           });
         }
@@ -257,7 +266,7 @@
           : f.dash > 0
             ? f.dashDir * 560
             : movement *
-              (f.guard ? 55 : f.melee > 0 ? 65 : f.mech.speed) *
+              (f.crouch ? 40 : f.guard ? 55 : f.melee > 0 ? 65 : f.mech.speed) *
               (f.slow > 0 ? 0.45 : 1);
       f.moving = Math.abs(f.vx) > 0;
       f.x = clamp(f.x + f.vx * dt, MIN_X, MAX_X);
@@ -271,6 +280,7 @@
     }
     cast(f, other) {
       f.charge = 0;
+      f.crouch = false;
       f.ultimate = 0.65;
       f.melee = 0;
       f.dash = 0;

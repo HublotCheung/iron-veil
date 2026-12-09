@@ -686,6 +686,7 @@
     c.save();
     c.translate(Math.round(f.x), Math.round(f.y));
     c.scale(f.facing * scale, scale);
+    if (f.crouch) c.scale(1.08, 0.48);
     c.translate(
       0,
       f.mech.key === "wraith"

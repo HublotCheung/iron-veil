@@ -3,7 +3,10 @@
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
     <meta name="theme-color" content="#201f1b" />
     <meta name="author" content="Hublot Cheung" />
     <meta
@@ -37,7 +40,7 @@
       <main>
         <section class="intro">
           <div>
-            <div class="eyebrow"><i></i> WASTELAND CHRONICLES / VOL. 03</div>
+            <div class="eyebrow"><i></i> WASTELAND CHRONICLES / VOL. 04</div>
             <h1>文明已逝，<em>钢铁未熄。</em></h1>
             <p>五种战争遗物，三片末日荒原。驾驶你的机甲，穿越最后一道铁幕。</p>
           </div>
@@ -63,6 +66,9 @@
                 ><small id="mode-label"> / SOLO VS CPU</small></span
               >
               <div>
+                <span id="pad-indicator" aria-live="polite"></span>
+                <button id="controls-open">控制设置</button>
+                <button id="exit-focus" hidden>退出战斗视图</button>
                 <button id="sound" aria-label="开启音效" aria-pressed="false">
                   音效 OFF</button
                 ><button id="pause" aria-label="暂停游戏">Ⅱ</button
@@ -94,7 +100,7 @@
                 </div>
                 <div class="charge-line">
                   <div><i id="charge0"></i></div>
-                  <span id="ult0">Q · 20%</span>
+                  <span id="ult0">I · 20%</span>
                 </div>
               </div>
               <div class="clock">
@@ -154,19 +160,43 @@
             </div>
             <div class="machine-bottom">
               <span id="battle-tip"
-                >终结技能量充满后，按 <kbd>Q</kbd> 释放。</span
-              ><button id="restart">↻ 重开 <kbd>R</kbd></button>
+                >终结技能量充满后，按
+                <kbd data-action="ult">I</kbd> 释放。</span
+              ><button id="restart">
+                ↻ 重开 <kbd data-action="restart">R</kbd>
+              </button>
+              <button id="layout-open">调整触屏布局</button>
             </div>
-            <div class="touch-controls" aria-label="触屏操作">
-              <button data-key="KeyA" aria-label="向左移动">◀</button
-              ><button data-key="KeyD" aria-label="向右移动">▶</button
-              ><button data-key="KeyW">跳跃</button
-              ><button data-key="ShiftLeft">冲刺</button
-              ><button data-key="KeyJ">斩击</button
-              ><button data-key="KeyK">射击</button
-              ><button data-key="KeyL">防御</button
-              ><button data-key="KeyQ" class="ultimate-touch">终结技</button>
+            <div id="layout-tools" hidden>
+              <div class="layout-heading">
+                <strong id="layout-orientation"></strong
+                ><span>拖动摇杆和按钮，或使用下方滑块调整</span>
+              </div>
+              <div class="layout-fields">
+                <label>选择控件<select id="layout-target"></select></label>
+                <label>按钮动作<select id="layout-action"></select></label>
+                <label
+                  >水平位置<input id="layout-x" type="range" min="0" max="100"
+                /></label>
+                <label
+                  >垂直位置<input id="layout-y" type="range" min="0" max="100"
+                /></label>
+                <label
+                  >控件大小 <output id="layout-size-value"></output
+                  ><input id="layout-size" type="range" min="44" max="180"
+                /></label>
+              </div>
+              <div class="layout-buttons">
+                <button id="layout-save" class="primary">保存布局</button
+                ><button id="layout-cancel">取消</button
+                ><button id="layout-reset">恢复当前方向默认布局</button>
+              </div>
             </div>
+            <div
+              class="touch-controls"
+              id="touch-surface"
+              aria-label="触屏操作"
+            ></div>
           </section>
           <aside class="inspector" aria-label="当前机甲与对战设置">
             <div class="inspector-top">
@@ -190,7 +220,7 @@
             <span id="selected-role" class="role">高速 / 近战</span>
             <div class="stats" id="stats"></div>
             <div class="ultimate-info">
-              <span>终结协议 <kbd>Q</kbd></span
+              <span>终结协议 <kbd data-action="ult">I</kbd></span
               ><strong id="ult-name">瞬影 · 四连斩</strong>
               <p id="ult-description"></p>
             </div>
@@ -221,18 +251,15 @@
           <div id="roster" class="roster" aria-label="选择玩家机甲"></div>
           <p id="frame-description" class="frame-description"></p>
         </section>
-        <section class="controls" aria-label="键盘操作">
-          <span class="eyebrow">PILOT CONTROLS</span>
-          <span><kbd>A</kbd><kbd>D</kbd> 移动</span
-          ><span><kbd>W</kbd> 跳跃</span><span><kbd>J</kbd> 斩击</span
-          ><span><kbd>K</kbd> 射击</span><span><kbd>L</kbd> 防御</span
-          ><span><kbd>SHIFT</kbd> 冲刺</span
-          ><span class="accent"><kbd>Q</kbd> 终结技</span>
-        </section>
+        <section
+          class="controls"
+          id="quick-controls"
+          aria-label="键盘操作"
+        ></section>
       </main>
       <footer>
         <span>IRON VEIL <i>/</i> © 2026 Hublot Cheung</span
-        ><span>原创作品 · 非商业交流学习 · 侵权必究 <b>V3.0</b></span>
+        ><span>原创作品 · 非商业交流学习 · 侵权必究 <b>V4.0</b></span>
       </footer>
     </div>
     <dialog id="manual">
@@ -245,31 +272,75 @@
         选择五台原创机甲中的一台与电脑交战。90
         秒内击毁对方获胜；时间耗尽时比较剩余生命百分比，相同则平局。
       </p>
-      <dl>
-        <dt>A / D 或 ← / →</dt>
-        <dd>左右移动，机甲自动朝向对手。</dd>
-        <dt>W / ↑ / 空格</dt>
-        <dd>跳跃，躲避射击和地面攻击。</dd>
-        <dt>J / K</dt>
-        <dd>近身斩击 / 远程射击。射击消耗 12 EN。</dd>
-        <dt>L / Shift</dt>
-        <dd>
-          按住防御，正面减伤 80%；冲刺消耗 22 EN，无无敌帧。能量耗尽会破盾。
-        </dd>
-        <dt>Q · 终结协议</dt>
-        <dd>
-          终结技能量达到 100%
-          时释放。随时间、造成和承受伤害充能。留意落点预警，远离攻击范围。
-        </dd>
-        <dt>P / Esc · 暂停，R · 重开</dt>
-        <dd>
-          切换窗口自动暂停。训练场敌人静止，生命耗尽自动恢复，玩家终结技快速充能。
-        </dd>
-      </dl>
+      <dl id="manual-controls"></dl>
       <p>
-        手机可使用竞技场下方的触摸按钮；横屏游玩视野更宽。设置面板可调粒子密度、音量与屏幕震动。
+        摇杆左右移动，上推跳跃，下推下蹲。下蹲降低受击高度并允许低位射击，无法躲避近战和范围技能。
+      </p>
+      <p>
+        射击消耗 12 EN，冲刺消耗 22 EN；正面防御减伤 80%。终结技充能至 100%
+        后可用。
+      </p>
+      <p>
+        控制设置可自定义键盘、手柄和触屏按钮。横竖屏布局分别保存，战斗视图自动适应屏幕且不拉伸画面。
       </p>
       <button class="primary" id="manual-done">了解，准备出击 ↗</button>
+    </dialog>
+    <dialog id="control-settings">
+      <form method="dialog">
+        <button class="close" aria-label="关闭设置">×</button>
+      </form>
+      <span class="eyebrow">INPUT / CONTROL DECK</span>
+      <h2>控制设置</h2>
+      <p>点击任意绑定后输入新按键。重复绑定自动交换，Delete 可清除键盘绑定。</p>
+      <p id="pad-status" role="status">连接手柄后按任意按钮</p>
+      <div class="controller-options">
+        <label
+          >当前手柄<select id="pad-device">
+            <option value="-1">未检测到手柄</option>
+          </select></label
+        >
+        <label
+          >手柄按键标识<select id="pad-style">
+            <option value="auto">自动识别</option>
+            <option value="xbox">Xbox</option>
+            <option value="playstation">PlayStation</option>
+            <option value="nintendo">Nintendo</option>
+          </select></label
+        >
+        <label
+          >摇杆死区 <output id="deadzone-value">20%</output
+          ><input type="range" id="stick-deadzone" min="10" max="50" value="20"
+        /></label>
+      </div>
+      <div id="binding-list"></div>
+      <p id="binding-message" role="status">
+        支持 Xbox、PlayStation 和 Nintendo
+        标准映射；非标准设备可逐项绑定按钮和轴。
+      </p>
+      <button id="binding-cancel" hidden>取消绑定</button>
+      <button id="bindings-reset">恢复默认按键</button>
+      <div class="controller-options">
+        <label
+          >触屏控件<select id="touch-mode">
+            <option value="auto">自动显示</option>
+            <option value="on">始终显示</option>
+            <option value="off">隐藏</option>
+          </select></label
+        >
+        <label
+          >控件不透明度<input
+            type="range"
+            id="touch-opacity"
+            min="35"
+            max="100"
+            value="80"
+        /></label>
+      </div>
+      <button id="edit-touch" class="secondary">编辑触屏布局</button>
+      <p>
+        设置保存在此浏览器。手柄断开时自动暂停；重新连接后先松开按键。浏览器必须能够识别已配对的手柄。
+      </p>
+      <button id="controls-done" class="primary">保存并关闭 ↗</button>
     </dialog>
     <dialog id="settings">
       <form method="dialog">
@@ -301,6 +372,9 @@
     <script src="vendor/phaser.min.js"></script>
     <script src="src/roster.js"></script>
     <script src="src/i18n.js"></script>
+    <script src="src/control-i18n.js"></script>
+    <script src="src/input.js"></script>
+    <script src="src/controls.js"></script>
     <script src="src/model.js"></script>
     <script src="src/chassis.js"></script>
     <script src="src/art.js"></script>

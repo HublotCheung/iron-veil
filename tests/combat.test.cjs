@@ -11,6 +11,50 @@ const battle = (i = 0, j = 1, mode = "duel") => {
   b.start();
   return b;
 };
+test("crouching evades standing shots but low shots still hit", () => {
+  const b = battle();
+  b.fighters[1].x = 400;
+  b.projectiles.push({
+    x: 350,
+    y: FLOOR - 56,
+    vx: 4000,
+    owner: 0,
+    life: 2,
+    damage: 8,
+  });
+  b.step(0.04, {}, { crouch: true });
+  assert.equal(b.fighters[1].crouch, true);
+  assert.equal(b.fighters[1].hp, 140);
+  b.projectiles.push({
+    x: 350,
+    y: FLOOR - 28,
+    vx: 4000,
+    owner: 0,
+    life: 2,
+    damage: 8,
+  });
+  b.step(0.04, {}, { crouch: true });
+  assert.equal(b.fighters[1].hp, 132);
+});
+test("crouch changes movement and firing height; jump and dash exit crouch", () => {
+  const b = battle();
+  b.step(1 / 60, { crouch: true, shoot: true, move: 1 }, {});
+  assert.equal(b.fighters[0].vx, 40);
+  assert.equal(b.projectiles[0].y, FLOOR - 28);
+  b.step(1 / 60, { crouch: true, jump: true }, {});
+  assert.equal(b.fighters[0].crouch, false);
+  assert.ok(b.fighters[0].y < FLOOR);
+  const d = battle();
+  d.step(1 / 60, { crouch: true, dash: true }, {});
+  assert.equal(d.fighters[0].crouch, false);
+  assert.ok(d.fighters[0].dash > 0);
+});
+test("crouch does not evade melee or grant invulnerability", () => {
+  const b = battle();
+  b.fighters[1].x = 320;
+  run(b, 25, { melee: true }, { crouch: true });
+  assert.ok(b.fighters[1].hp < 140);
+});
 test("five distinct chassis and ultimate protocols", () => {
   assert.equal(roster.length, 5);
   assert.equal(new Set(roster.map((m) => m.ultimate)).size, 5);

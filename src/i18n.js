@@ -400,7 +400,17 @@
       (k) => (m[k] = t(m[k])),
     ),
   );
-  root.MechI18n = { t, locale, translateDOM };
+  root.MechI18n = {
+    t,
+    locale,
+    translateDOM,
+    add(rows) {
+      rows.forEach((row) =>
+        dict.set(row[0], row[locale === "en" ? 2 : locale === "zh-TW" ? 1 : 0]),
+      );
+      translateDOM();
+    },
+  };
   translateDOM();
   document.getElementById("language").addEventListener("change", (e) => {
     try {

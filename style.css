@@ -1467,3 +1467,387 @@ dialog > .primary {
     animation: none !important;
   }
 }
+
+/* V4 input deck · © 2026 Hublot Cheung · 非商业交流学习 · 侵权必究 */
+[hidden] {
+  display: none !important;
+}
+#control-settings {
+  max-width: 800px;
+  max-height: 92dvh;
+  overflow: auto;
+}
+.controller-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+.controller-options label,
+.layout-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--muted);
+  min-width: 0;
+}
+.controller-options select {
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.controller-options input,
+.layout-fields input {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.binding-row {
+  display: grid;
+  grid-template-columns: 1.3fr repeat(4, 1fr);
+  align-items: center;
+  gap: 7px;
+  border-bottom: 1px solid var(--line);
+  padding: 7px 0;
+}
+.binding-row > span {
+  font-size: 11px;
+}
+.binding-row button {
+  border: 1px solid var(--line);
+  background: #201f19;
+  min-width: 0;
+  font: 11px monospace;
+  overflow-wrap: anywhere;
+  padding: 4px;
+}
+.binding-row button.listening {
+  border-color: var(--accent);
+  background: #5b482a;
+}
+.binding-head {
+  color: var(--muted);
+  font-size: 9px;
+}
+#binding-message {
+  min-height: 40px;
+}
+#binding-cancel,
+#bindings-reset,
+.secondary {
+  border: 1px solid var(--line);
+  padding: 8px 13px;
+  min-height: 40px;
+}
+#pad-status {
+  color: var(--accent);
+}
+#pad-indicator {
+  font: 8px monospace;
+  color: var(--accent);
+  max-width: 80px;
+  overflow: hidden;
+}
+#touch-surface {
+  position: relative;
+  display: none;
+  height: 244px;
+  flex: none;
+  padding: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  background:
+    radial-gradient(ellipse at 20% 60%, #65563924, transparent 45%), #22211b;
+  border-top: 1px solid var(--line);
+}
+#touch-surface [data-control] {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: auto;
+  opacity: var(--touch-opacity, 0.8);
+}
+#touch-surface .touch-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #c6ad79;
+  border-radius: 50%;
+  background: #383225d9;
+  color: #f3e6c9;
+  font-size: 10px;
+  padding: 3px;
+  min-height: 0;
+  line-height: 1.15;
+  text-align: center;
+}
+#touch-surface .touch-action[data-control="ult"] {
+  background: #ab874bd9;
+  color: #17160f;
+  border-color: #efd49f;
+}
+#touch-surface .touch-action.pressed {
+  background: #e2bc77;
+  color: #242015;
+  box-shadow: 0 0 18px #e2bc7755;
+}
+.touch-stick {
+  border: 1px solid #b9a37a;
+  border-radius: 50%;
+  background: #393629a6;
+}
+.stick-axis {
+  position: absolute;
+  inset: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: pre;
+  text-align: center;
+  font: 14px/1.9 monospace;
+  color: #a89874;
+  pointer-events: none;
+}
+.stick-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 38%;
+  height: 38%;
+  border: 1px solid #e2bc77;
+  border-radius: 50%;
+  background: #b19b6dc9;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  box-shadow: 0 3px 12px #0005;
+}
+.machine[data-touch="on"] #touch-surface,
+.machine.layout-editing #touch-surface {
+  display: block;
+}
+.machine[data-touch="off"]:not(.layout-editing) #touch-surface {
+  display: none !important;
+}
+#layout-tools {
+  padding: 18px;
+  background: #302d23;
+  border-top: 1px solid var(--line);
+}
+.layout-heading {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 16px;
+  font-size: 11px;
+}
+.layout-heading span {
+  color: var(--muted);
+}
+.layout-fields {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+.layout-buttons {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.layout-editing #touch-surface {
+  background-color: #373228;
+  background-image:
+    linear-gradient(#bbaa7114 1px, transparent 1px),
+    linear-gradient(90deg, #bbaa7114 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.layout-editing #touch-surface [data-control] {
+  cursor: grab;
+  opacity: 1;
+}
+.layout-editing #touch-surface .layout-selected {
+  outline: 2px dashed var(--accent);
+  outline-offset: 5px;
+}
+.battle-focus {
+  overflow: hidden;
+}
+.machine.focus-play {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  border: 0;
+  box-shadow: none;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: #211f19;
+}
+.focus-play .arena-wrap {
+  min-height: 0;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.focus-play #game {
+  align-self: auto;
+  width: min(100%, calc((100dvh - 205px) * 16 / 7));
+  flex: none;
+}
+.focus-play .hud {
+  padding: 10px 5vw;
+  flex-shrink: 0;
+}
+.focus-play .machine-bottom {
+  display: none;
+}
+.focus-play #touch-surface {
+  height: clamp(190px, 28dvh, 260px);
+}
+.focus-play .toolbar {
+  height: 38px;
+  flex-shrink: 0;
+}
+#exit-focus {
+  border: 1px solid var(--line);
+  font-size: 9px;
+}
+.focus-play .arena-meta {
+  inset: 8px 15px auto;
+}
+.focus-play #game {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  position: absolute;
+  inset: 0;
+}
+.focus-play #game canvas {
+  height: 100% !important;
+}
+@media (pointer: coarse), (max-width: 850px) {
+  .machine[data-touch="auto"] #touch-surface {
+    display: block;
+  }
+  .arena-wrap {
+    min-height: 0;
+  }
+  #game {
+    align-self: auto;
+  }
+  .focus-play #game {
+    width: 100%;
+  }
+}
+@media (orientation: landscape) {
+  #touch-surface {
+    height: 150px;
+  }
+  .focus-play #touch-surface {
+    position: absolute;
+    left: env(safe-area-inset-left);
+    right: env(safe-area-inset-right);
+    bottom: env(safe-area-inset-bottom);
+    height: 142px;
+    pointer-events: none;
+    background: transparent;
+    border: 0;
+  }
+  .focus-play #game {
+    width: 100%;
+  }
+  .focus-play .arena-wrap {
+    align-items: flex-start;
+  }
+  .focus-play .hud {
+    padding: 7px 6vw;
+  }
+  .focus-play .pilot-heading {
+    margin-bottom: 4px;
+  }
+  .focus-play .pilot-heading small {
+    margin-bottom: 2px;
+  }
+  .focus-play .clock strong {
+    font-size: 26px;
+    margin: 2px 0;
+  }
+}
+@media (max-width: 600px) {
+  .toolbar {
+    gap: 4px;
+  }
+  .toolbar > span {
+    font-size: 8px;
+    white-space: nowrap;
+  }
+  .toolbar > div {
+    gap: 0;
+  }
+  .toolbar button {
+    font-size: 9px;
+    padding: 0 5px;
+  }
+  #pad-indicator {
+    display: none;
+  }
+  .focus-play .toolbar > span {
+    display: none;
+  }
+  .focus-play .toolbar > div {
+    justify-content: space-between;
+    width: 100%;
+  }
+  .focus-play .hud {
+    padding: 10px 14px;
+  }
+  .focus-play .arena-meta {
+    font-size: 5px;
+  }
+  .focus-play .start-panel {
+    min-width: 0;
+    width: 100%;
+    padding: 8px;
+  }
+  .focus-play .start-panel p {
+    max-width: 280px;
+  }
+  .machine-bottom {
+    flex-wrap: wrap;
+  }
+  .layout-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .layout-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+  }
+  #control-settings {
+    padding: 24px 14px;
+  }
+  .binding-row {
+    gap: 4px;
+    grid-template-columns: 1.25fr repeat(4, 1fr);
+  }
+  .binding-row > span {
+    font-size: 9px;
+  }
+  .binding-row button {
+    font-size: 10px;
+    min-height: 38px;
+  }
+  .binding-head > span {
+    font-size: 8px;
+  }
+  .controller-options {
+    gap: 12px;
+  }
+}

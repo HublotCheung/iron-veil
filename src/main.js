@@ -3,10 +3,8 @@
   "use strict";
   const t = MechI18n.t;
   const $ = (id) => document.getElementById(id),
-    sound = new MechSynth(),
-    keys = new Set(),
-    taps = new Set(),
-    touches = new Map();
+    sound = new MechSynth();
+  let controls;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let preferences = {
     quality: reduceMotion ? "low" : "high",
@@ -41,21 +39,6 @@
     wins = 0,
     losses = 0;
   let hudClock = 0;
-  const controlCodes = [
-    "KeyA",
-    "KeyD",
-    "KeyW",
-    "KeyJ",
-    "KeyK",
-    "KeyL",
-    "KeyQ",
-    "ArrowLeft",
-    "ArrowRight",
-    "ArrowUp",
-    "Space",
-    "ShiftLeft",
-    "ShiftRight",
-  ];
   function save() {
     try {
       localStorage.setItem("iron-veil-v2", JSON.stringify(preferences));
@@ -75,35 +58,75 @@
     );
   }
   function input() {
-    const has = (...codes) =>
-      codes.some(
-        (c) => keys.has(c) || taps.has(c) || [...touches.values()].includes(c),
-      );
-    return {
-      move:
-        Number(has("KeyD", "ArrowRight")) - Number(has("KeyA", "ArrowLeft")),
-      jump: has("KeyW", "ArrowUp", "Space"),
-      melee: has("KeyJ"),
-      shoot: has("KeyK"),
-      guard: has("KeyL"),
-      dash: has("ShiftLeft", "ShiftRight"),
-      ult: has("KeyQ"),
-    };
+    return controls.read();
   }
   function clearInput() {
-    keys.clear();
-    taps.clear();
-    touches.clear();
+    controls?.clear();
+  }
+  function updateHints() {
+    if (!controls) return;
     document
-      .querySelectorAll(".pressed")
-      .forEach((b) => b.classList.remove("pressed"));
+      .querySelectorAll("kbd[data-action]")
+      .forEach((el) => (el.textContent = controls.label(el.dataset.action)));
+    $("quick-controls").replaceChildren();
+    $("manual-controls").replaceChildren();
+    for (const a of MechInput.actions) {
+      const keys =
+        controls.config.keyboard[a]
+          .filter(Boolean)
+          .map(MechInput.keyLabel)
+          .join(" / ") || "—";
+      const dt = document.createElement("dt"),
+        dd = document.createElement("dd");
+      dt.textContent = keys;
+      dd.textContent = t(MechInput.names[a]);
+      $("manual-controls").append(dt, dd);
+      if (
+        [
+          "left",
+          "right",
+          "jump",
+          "crouch",
+          "melee",
+          "shoot",
+          "guard",
+          "dash",
+          "ult",
+        ].includes(a)
+      ) {
+        const span = document.createElement("span"),
+          kbd = document.createElement("kbd");
+        kbd.textContent = controls.label(a);
+        span.append(kbd, document.createTextNode(" " + t(MechInput.names[a])));
+        $("quick-controls").append(span);
+      }
+    }
+    if (battle) updateBattleTip();
+  }
+  function updateBattleTip() {
+    $("battle-tip").replaceChildren();
+    if (battle.mode === "training") {
+      $("battle-tip").textContent = t("训练场：敌人静止，终结技快速充能。");
+      return;
+    }
+    const kbd = document.createElement("kbd");
+    kbd.dataset.action = "ult";
+    kbd.textContent = controls.label("ult");
+    $("battle-tip").append(
+      document.createTextNode(t("终结技能量充满后，按") + " "),
+      kbd,
+      document.createTextNode(" " + t("释放。")),
+    );
   }
   function panel(kicker, title, copy, action, hint) {
     $("overlay-kicker").textContent = t(kicker);
     $("overlay-title").textContent = t(title);
     $("overlay-copy").textContent = copy;
     $("start").innerHTML = t(action) + " <span>↗</span>";
-    $("overlay-hint").textContent = t(hint);
+    $("overlay-hint").textContent = t(hint).replace(
+      /ENTER/g,
+      controls?.label("start") || "Enter",
+    );
     $("overlay").hidden = false;
   }
   function reset() {
@@ -127,10 +150,7 @@
       battle.mode === "training" ? " / TRAINING" : " / SOLO VS CPU",
     );
     $("difficulty").disabled = battle.mode === "training";
-    $("battle-tip").innerHTML =
-      battle.mode === "training"
-        ? t("训练场：敌人静止，终结技快速充能。")
-        : t("终结技能量充满后，按") + " <kbd>Q</kbd> " + t("释放。");
+    updateBattleTip();
     panel(
       battle.mode === "training"
         ? "TRAINING SIMULATION"
@@ -151,7 +171,11 @@
     hud();
   }
   function start() {
+    if (controls?.blocked()) return;
     sound.unlock();
+    if (matchMedia("(pointer: coarse)").matches || innerWidth < 850)
+      controls.focus(true);
+    clearInput();
     if (battle.state === "paused") {
       battle.state = countdown > 0 ? "countdown" : "playing";
       $("overlay").hidden = true;
@@ -188,7 +212,11 @@
       "战斗暂停",
       t("下一次出击，更精准。"),
       "继续战斗",
-      "P / ESC / ENTER 继续",
+      controls.label("pause") +
+        " / " +
+        controls.label("start") +
+        " · " +
+        t("开始 / 继续"),
     );
     $("status").textContent = t("战斗暂停");
     $("pause").textContent = "▶";
@@ -209,7 +237,7 @@
       $("en" + i).textContent = Math.round(f.energy);
       $("charge" + i).style.width = f.charge + "%";
       $("ult" + i).textContent =
-        (i === 0 ? "Q" : "ULT") +
+        (i === 0 ? controls.label("ult") : "ULT") +
         " · " +
         (f.charge >= 100 ? t("READY") : Math.floor(f.charge) + "%");
       $("charge" + i).parentElement.parentElement.classList.toggle(
@@ -303,7 +331,7 @@
           draw ? "势均力敌" : win ? "战斗胜利" : "机甲损毁",
           `${battle.fighters[0].mech.name} · ${t("造成")} ${Math.round(battle.damage[0])} ${t("伤害 / 命中")} ${battle.hits[0]} ${t("次")}`,
           "再战一局",
-          `${t("本次战绩")} ${wins} ${t("胜")} / ${losses} ${t("负 · ENTER 再战")}`,
+          `${t("本次战绩")} ${wins} ${t("胜")} / ${losses} ${t("负")} · ${controls.label("start")}`,
         );
         $("status").textContent = t(
           draw ? "战斗平局" : win ? "任务完成" : "战斗结束",
@@ -373,6 +401,19 @@
     MechArt.portrait(card.querySelector("canvas"), m);
   });
   $("enemy").value = "1";
+  controls = new MechControls({
+    command: (action) => {
+      if (action === "start") start();
+      else if (action === "pause") pause();
+      else if (action === "restart") reset();
+    },
+    interrupt: () => {
+      if (battle && ["playing", "countdown"].includes(battle.state)) pause();
+    },
+    change: updateHints,
+    unlock: () => sound.unlock(),
+  });
+  updateHints();
   $("map").value = preferences.map;
   function updateMap() {
     const names = { dunes: "沙海残骸", rust: "铁锈墓场", ash: "灰烬荒原" };
@@ -404,7 +445,22 @@
       this.context = texture.getContext();
       this.context.imageSmoothingEnabled = false;
       this.texture = texture;
-      this.add.image(0, 0, "world").setOrigin(0);
+      this.worldImage = this.add.image(0, 0, "world").setOrigin(0);
+      this.viewportHeight = 420;
+      new ResizeObserver(() => {
+        const box = $("game").getBoundingClientRect();
+        if (!box.width || !box.height) return;
+        const height = Math.max(
+          1,
+          Math.round((960 * box.height) / box.width),
+        );
+        if (height === this.viewportHeight) return;
+        this.viewportHeight = height;
+        this.scale.resize(960, height);
+        this.texture.setSize(960, height);
+        this.worldImage.setDisplaySize(960, height);
+        this.context.imageSmoothingEnabled = false;
+      }).observe($("game"));
       this.bg = document.createElement("canvas");
       this.bg.width = 960;
       this.bg.height = 420;
@@ -413,6 +469,7 @@
       this.game.canvas.setAttribute("role", "img");
     }
     update(_, delta) {
+      controls.poll();
       const dt = Math.min(delta / 1000, 0.05);
       if (battle.state !== "paused") {
         visualTime += dt;
@@ -439,7 +496,7 @@
         accumulator += dt;
         while (accumulator >= 1 / 60 && battle.state === "playing") {
           battle.step(1 / 60, input());
-          taps.clear();
+          controls.consume();
           events();
           accumulator -= 1 / 60;
         }
@@ -455,6 +512,7 @@
         particles,
         this.bg,
         preferences.quality,
+        this.viewportHeight,
       );
       this.texture.refresh();
       hudClock += dt;
@@ -531,54 +589,13 @@
     }),
   );
   $("fullscreen").addEventListener("click", async () => {
+    controls.focus(true);
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
       else await $("machine").requestFullscreen();
     } catch {
       $("battle-tip").textContent = t("此浏览器不支持全屏；可横屏游玩。");
     }
-  });
-  document.addEventListener("keydown", (e) => {
-    if (document.querySelector("dialog[open]")) return;
-    if (
-      ["INPUT", "SELECT", "TEXTAREA", "BUTTON"].includes(
-        document.activeElement?.tagName,
-      )
-    )
-      return;
-    if (controlCodes.includes(e.code)) {
-      e.preventDefault();
-      keys.add(e.code);
-      if (!e.repeat) taps.add(e.code);
-    }
-    if (e.repeat) return;
-    if (e.code === "Enter") {
-      e.preventDefault();
-      start();
-    }
-    if (e.code === "KeyP" || e.code === "Escape") {
-      e.preventDefault();
-      pause();
-    }
-    if (e.code === "KeyR") reset();
-  });
-  document.addEventListener("keyup", (e) => keys.delete(e.code));
-  document.querySelectorAll("[data-key]").forEach((button) => {
-    button.addEventListener("pointerdown", (e) => {
-      e.preventDefault();
-      sound.unlock();
-      button.setPointerCapture(e.pointerId);
-      touches.set(e.pointerId, button.dataset.key);
-      taps.add(button.dataset.key);
-      button.classList.add("pressed");
-    });
-    const release = (e) => {
-      touches.delete(e.pointerId);
-      button.classList.remove("pressed");
-    };
-    button.addEventListener("pointerup", release);
-    button.addEventListener("pointercancel", release);
-    button.addEventListener("lostpointercapture", release);
   });
   window.addEventListener("blur", () => {
     clearInput();
@@ -610,9 +627,11 @@
             energy: f.energy,
             charge: f.charge,
             guard: f.guard,
+            crouch: f.crouch,
             slow: f.slow,
           })),
           preferences: { ...preferences },
+          controls: controls.snapshot(),
           winner: battle.winner,
         }),
       }),

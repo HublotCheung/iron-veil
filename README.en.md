@@ -5,7 +5,7 @@
 
 [简体中文](README.md) · [English design](docs/DESIGN.en.md) · [中文设计](docs/DESIGN.md) · [Validation](docs/VALIDATION.md)
 
-An original pixel mech arena by Hublot Cheung. V3 introduces five independently drawn chassis, three wasteland environments and full **English, Simplified Chinese and Traditional Chinese** interfaces. Play with a keyboard or multitouch controls.
+An original pixel mech arena by Hublot Cheung. V4 adds **remappable keyboard and gamepad inputs, a touch joystick and a mobile layout editor**. Five independent chassis, three wasteland environments and full **English, Simplified Chinese and Traditional Chinese** interfaces remain available.
 
 ![English gameplay and all five chassis](docs/gameplay-en.png)
 
@@ -19,7 +19,7 @@ Hosted publicly on GitHub Pages. No company network, download or installation is
 
 Choose a language and battlefield above the arena. Share a language-specific URL with `?lang=en`, `?lang=zh-CN` or `?lang=zh-TW`. Language changes reload the page. Map, chassis, opponent, mode or difficulty changes reset the round.
 
-For offline play, download the [v3.0.0 release](https://github.com/HublotCheung/iron-veil/releases/tag/v3.0.0), extract everything and open `index.html`. No account, installation or connection is required.
+For offline play, download the [v4.0.0 release](https://github.com/HublotCheung/iron-veil/releases/tag/v4.0.0), extract everything and open `index.html`. No account, installation or connection is required.
 
 ```bash
 git clone https://github.com/HublotCheung/iron-veil.git
@@ -33,7 +33,7 @@ Visit <http://127.0.0.1:8765>. The development server and tests need Node.js 20+
 
 Fight the CPU on three difficulty levels. Destroy your opponent within 90 seconds. At timeout, the higher remaining health **percentage** wins; equal values draw. Mechs automatically face their opponent.
 
-Firing costs 12 EN; dashing costs 22 EN and grants no invincibility. Frontal guarding reduces damage by 80%, drains energy and breaks at zero. Ultimate charge starts at 20% and builds with time and combat. Press Q at 100%.
+Firing costs 12 EN; dashing costs 22 EN and grants no invincibility. Frontal guarding reduces damage by 80%, drains energy and breaks at zero. Ultimate charge starts at 20% and builds with time and combat. Press I at 100%.
 
 Training has no timer, a stationary target, health restoration at zero and rapid player ultimate recharge.
 
@@ -49,13 +49,34 @@ Damage values are before guarding. Position and timing determine whether attacks
 
 | Action | Input |
 |---|---|
-| Move / jump | A, D / W; arrows and Space also work |
+| Move / jump / crouch | A, D / W / S; or ←, → / ↑ / ↓ |
 | Strike / fire / guard | J / K / hold L |
-| Dash / ultimate | Shift / Q |
+| Dash / ultimate | U (alternate: left Shift) / I |
 | Start, resume, retry | Enter |
-| Pause / restart | P or Esc / R |
+| Pause / restart | O or Esc / R |
 
-Touch buttons support simultaneous inputs. Switching windows or opening a dialog pauses combat. Audio is initially off. Settings persist locally and include volume, particle density and camera shake. Reduced-motion preferences are respected.
+Crouching lowers your core hitbox and firing height while slowing movement. It can avoid ordinary standing shots but does not evade melee or area attacks.
+
+Mobile offers an analog joystick and seven action buttons with simultaneous input. Push the stick upward to jump or downward to crouch. Starting opens a screen-fitting battle view. Portrait adjusts the camera to keep both fighters visible; landscape overlays controls on the battlefield. Scenery and fighters retain their proportions.
+
+Open **Controls** above the arena:
+
+- Give each action two keyboard bindings and two gamepad button/axis bindings. Conflicts swap automatically. Reset defaults at any time.
+- Choose **Edit touch layout** to drag controls or adjust position and size sliders. Reassign any action button; adjust touch opacity and visibility.
+- Portrait and landscape layouts save separately. Save, cancel or reset the current orientation. Preferences stay in this browser.
+
+**Xbox, Nintendo and PlayStation** controllers use the browser Gamepad API. Pair/connect a controller, then press a button to expose it to the browser. Choose the device, label style and stick deadzone in Controls. The left stick moves/jumps/crouches; D-pad left/right moves and D-pad down crouches.
+
+| Action | Xbox | Nintendo | PlayStation |
+|---|---|---|---|
+| Jump / dash | A / B | B / A | × / ○ |
+| Strike / ultimate | X / Y | Y / X | □ / △ |
+| Fire / guard | RT / LT | ZR / ZL | R2 / L2 |
+| Pause / resume / restart | Menu / View / LS | + / − / LS | Options / Share / L3 |
+
+Nonstandard devices can remap individual buttons and axes. Disconnecting, switching windows, rotating the screen or opening a dialog pauses combat. Release inputs after reconnecting. Physical controllers and phones have not been tested; the browser must recognize the paired device.
+
+Audio is initially off. Settings persist locally and include volume, particle density and camera shake. Reduced-motion preferences are respected.
 
 ## World and implementation
 
@@ -65,13 +86,13 @@ Touch buttons support simultaneous inputs. Switching windows or opening a dialog
 
 Maps are visual themes with identical gameplay geometry. Original 960 × 420 procedural pixel art uses separate chassis functions, clipped armor wear, pistons, vents, rivets and independent silhouettes. Portraits share the in-game renderer. Effects include sword trails, strike-zone rings, gravity orbits, an orbital beam and expanding ice. No external image/audio assets or Dead Cells assets are included.
 
-`src/model.js` runs deterministic combat at 60 Hz. `src/chassis.js` draws chassis and maps; `src/art.js` composes effects; `src/i18n.js` owns the three language dictionaries; `src/main.js` connects input, UI and Phaser. Phaser 3.90.0 is bundled locally under MIT. Backgrounds are cached; particles cap at 850 or 180; HUD updates at 20 Hz. Classic script tags preserve offline `file://` support.
+`src/model.js` runs deterministic combat at 60 Hz on a 960 × 420 logical field. `src/chassis.js` draws chassis and maps; `src/art.js` composes effects and the adaptive viewport; `src/i18n.js` and `src/control-i18n.js` own translations. `src/input.js` handles mappings, deadzones and layout validation; `src/controls.js` connects devices and editors; `src/main.js` connects the UI and Phaser. Phaser 3.90.0 is bundled locally under MIT. Backgrounds are cached; particles cap at 850 or 180; HUD updates at 20 Hz. Classic script tags preserve offline `file://` support.
 
 ## Screenshots and checks
 
-[Simplified Chinese](docs/gameplay-zh-CN.png) · [Traditional Chinese](docs/gameplay-zh-TW.png) · [Dunes](docs/map-dunes.png) · [Rust](docs/map-rust.png) · [Ash](docs/map-ash.png) · [Ultimate](docs/ultimate-preview.png) · [Mobile](docs/mobile-preview.png)
+[English](docs/gameplay-en.png) · [Simplified Chinese](docs/gameplay-zh-CN.png) · [Controls](docs/controls-en.png) · [Portrait](docs/mobile-preview.png) · [Landscape](docs/mobile-landscape-en.png) · [Dunes](docs/map-dunes.png) · [Rust](docs/map-rust.png) · [Ash](docs/map-ash.png) · [Ultimate](docs/ultimate-preview.png)
 
-Run `npm test` for 23 combat checks, including all 25 chassis matchups. Browser checks cover locales, English text leakage, maps, five ultimates, multitouch, portrait/landscape layouts, saved preferences and offline play. See [validation](docs/VALIDATION.md). Physical mobile devices and every browser have not been tested.
+Screenshots are English first and include only English and Simplified Chinese; the game still supports Traditional Chinese. Run `npm test` for 35 combat and input checks, including all 25 chassis matchups. Browser checks cover locales, text leakage, maps, multitouch joystick, layout editing, five screen sizes, three simulated controller families and offline play. See [validation](docs/VALIDATION.md). `scripts/qa-browser.cjs` is an optional Playwright harness; runtime gameplay has no added dependency.
 
 The current GitHub authorization lacks workflow scope. The optional CI template is in `docs/ci-template.yml`; remote CI is not enabled.
 

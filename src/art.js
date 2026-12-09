@@ -138,9 +138,46 @@
       }
     }
   }
-  function render(c, b, time, particles, bg, quality = "high") {
-    c.clearRect(0, 0, 960, 420);
-    c.drawImage(bg, 0, 0);
+  function render(c, b, time, particles, bg, quality = "high", height = 420) {
+    c.clearRect(0, 0, 960, height);
+    const adaptive = height > 500;
+    const span = Math.abs(b.fighters[0].x - b.fighters[1].x);
+    const width = adaptive ? Math.min(960, Math.max(520, span + 240)) : 960;
+    const zoom = adaptive ? 960 / width : Math.min(1, height / 420);
+    const middle = (b.fighters[0].x + b.fighters[1].x) / 2;
+    const left = adaptive
+      ? Math.max(0, Math.min(960 - width, middle - width / 2))
+      : (960 - 960 / zoom) / 2;
+    const floor = adaptive ? height * 0.78 : (348 * height) / 420;
+    // Extend the sky and ground, keeping scenery and fighters uniformly scaled.
+    c.drawImage(bg, 0, 0, 960, 1, 0, 0, 960, height);
+    const backdropZoom = Math.max(1, zoom);
+    const backdropBottom = floor + 72 * backdropZoom;
+    c.fillStyle = "#29261f";
+    c.fillRect(0, floor, 960, height - floor);
+    c.drawImage(
+      bg,
+      adaptive ? -left * zoom : 0,
+      floor - 348 * backdropZoom,
+      960 * backdropZoom,
+      420 * backdropZoom,
+    );
+    if (backdropBottom < height) {
+      const extension = c.createLinearGradient(
+        0,
+        backdropBottom - 28,
+        0,
+        height,
+      );
+      extension.addColorStop(0, "transparent");
+      extension.addColorStop(0.35, "#29261f");
+      extension.addColorStop(1, "#201e19");
+      c.fillStyle = extension;
+      c.fillRect(0, backdropBottom - 28, 960, height - backdropBottom + 28);
+    }
+    c.save();
+    c.translate(-left * zoom, floor - 348 * zoom);
+    c.scale(zoom, zoom);
     for (let i = 0; i < (quality === "low" ? 20 : 70); i++) {
       const x = (i * 131 + time * (19 + (i % 17))) % 960,
         y = (i * 47 + time * 3) % 348;
@@ -194,16 +231,21 @@
     shade.addColorStop(1, "#201c19bb");
     c.fillStyle = shade;
     c.fillRect(0, 350, 960, 70);
+    c.restore();
     c.font = "9px monospace";
     c.fillStyle = "#e7dbc5b0";
-    c.fillText("IRON VEIL / ORIGINAL WORK © 2026 HUBLOT CHEUNG", 18, 404);
+    c.fillText(
+      "IRON VEIL / ORIGINAL WORK © 2026 HUBLOT CHEUNG",
+      18,
+      height - 16,
+    );
     c.textAlign = "right";
     c.fillText(
       root.MechI18n
         ? MechI18n.t("非商业交流学习 · 侵权必究")
         : "非商业交流学习 · 侵权必究",
       941,
-      404,
+      height - 16,
     );
     c.textAlign = "left";
   }

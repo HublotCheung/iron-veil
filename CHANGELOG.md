@@ -1,6 +1,17 @@
 <!-- IRON VEIL · © 2026 Hublot Cheung · 非商业交流学习 · 侵权必究 -->
 # 更新记录
 
+## 4.0.0 — 2026-12-09
+
+- PC：WASD／方向键移动、跳跃和下蹲；J/K/L/U/I/O 战斗与暂停；所有动作可重新绑定。
+- 新增下蹲核心碰撞和低位射击；保留五机甲、三地图、三语言。
+- 手机模拟摇杆、多指动作按钮；拖动／滑块调整位置和大小，动作重分配，横竖屏独立保存。
+- Xbox、Nintendo、PlayStation 标准手柄映射、按钮／轴自定义、死区、设备选择与断连暂停。
+- 自适应战斗视口、等比机体与场景、旋转暂停、安全区、退出战斗视图。
+- 更新中英说明、设计与验证记录；截图仅英文与简中，英文优先。
+
+English: Remappable keyboard/gamepad controls, crouch and low shots, multitouch joystick, per-orientation layout editor and adaptive battle view. Refresh bilingual docs and EN-first EN/CN screenshots.
+
 ## 3.0.0 发布入口修正 — 2026-12-09
 
 - 在线版迁移至 GitHub Pages 公网地址 `https://hublotcheung.github.io/iron-veil/`。

@@ -3,11 +3,13 @@
 
 **[https://hublotcheung.github.io/iron-veil/](https://hublotcheung.github.io/iron-veil/)**
 
+- [English](https://hublotcheung.github.io/iron-veil/?lang=en)
 - [简体中文](https://hublotcheung.github.io/iron-veil/?lang=zh-CN)
 - [繁體中文](https://hublotcheung.github.io/iron-veil/?lang=zh-TW)
-- [English](https://hublotcheung.github.io/iron-veil/?lang=en)
 
 游戏通过 GitHub Pages 在公网托管，无需公司网络、账号或下载。此前的站点已撤下，不再作为游玩入口。
+
+当前版本：**V4.0.0**，自定义键盘／手柄操作、虚拟摇杆、触控布局编辑与自适应战斗视口。[发布说明 / Release notes](RELEASE-v4.md)。
 
 ## 发布配置
 
