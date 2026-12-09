@@ -85,7 +85,7 @@ vendor/                本地 Phaser 3.90.0 及原始 MIT 许可
 scripts/serve.cjs       无依赖本地静态服务器
 tests/combat.test.cjs   确定性战斗回归测试
 docs/                  美术说明、验证记录与截图
-.github/               CI、反馈模板、贡献相关文件
+.github/               反馈模板与 PR 模板
 ```
 
 模拟层不依赖 DOM 或 Phaser；主循环以 60 Hz 固定步长执行。渲染使用 Phaser 的 Canvas 纹理，由原生 Canvas 2D 绘制。背景缓存一次，粒子上限高档 850 / 低档 180，HUD 以 20 Hz 更新。短按键缓冲至下一模拟步，避免快速点击丢失。工程采用普通脚本标签，保留 `file://` 离线兼容。
@@ -99,6 +99,8 @@ npm test
 23 项自动化检查涵盖五种终结技、格挡与破盾、跳跃、冲刺、弹体扫掠碰撞、技能可规避性、训练场、超时判定以及 25 种机甲配对的 AI 模拟。另做桌面浏览器对战、手机触屏、多角色技能和直接离线打开验证，见 [验证记录](docs/VALIDATION.md)。
 
 建议使用近期版本 Chrome、Edge、Firefox 或 Safari。全屏与音频启用方式受浏览器限制；目前实测环境详见验证记录。
+
+CI 配置保存在 [docs/ci-template.yml](docs/ci-template.yml)。首次发布所用 GitHub 授权不包含 `workflow` 权限，因此未启用远端自动测试。获得该权限后，将模板复制为 `.github/workflows/ci.yml` 并提交即可启用；本地 `npm test` 不受影响。
 
 ## 版权与使用
 

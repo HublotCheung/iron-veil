@@ -1,4 +1,5 @@
 # IRON VEIL · © 2026 Hublot Cheung · 非商业交流学习 · 侵权必究
+# Enable by copying to .github/workflows/ci.yml with GitHub workflow permission.
 name: Battle simulation
 on:
   push:
