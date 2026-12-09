@@ -1,6 +1,18 @@
 <!-- IRON VEIL · © 2026 Hublot Cheung · 非商业交流学习 · 侵权必究 -->
 # 更新记录
 
+## 3.0.0 — 2026-12-09
+
+- 重绘五套独立机体：反关节剑士、履带炮台、悬浮异形、鸟型长枪机、重盾堡垒。
+- 全新沙海残骸、铁锈墓场、灰烬荒原三种废土地图。
+- 每块装甲加入像素磨损、分面阴影、细节与独立轮廓。
+- 完整简体中文、繁體中文、English，覆盖动态战斗、手册、设置与无障碍标签。
+- 手机可直接切换语言和地图，浏览器保存偏好。
+- 在线即玩入口、完整中英文 README 与设计文档、多语言实机截图。
+- 23 项战斗回归测试；三语言、三地图、五种技能、多指触屏、离线检查。
+
+English: Five independent chassis silhouettes, three wasteland maps, full English/Simplified/Traditional Chinese localization, public instant play, bilingual documentation and actual gameplay screenshots.
+
 ## 2.0.0 — 2026-12-09
 
 - 画布升级至 960 × 420，重绘原创机甲模型与深潮铸造厂。

@@ -4,7 +4,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#0c1218" />
+    <meta name="theme-color" content="#201f1b" />
     <meta name="author" content="Hublot Cheung" />
     <meta
       name="description"
@@ -37,13 +37,22 @@
       <main>
         <section class="intro">
           <div>
-            <div class="eyebrow"><i></i> MECH COMBAT EXPERIMENT / VOL. 02</div>
-            <h1>于废墟中，<em>再度觉醒。</em></h1>
-            <p>五种钢铁意志。一座沉默的铸造厂。由你决定，谁站到最后。</p>
+            <div class="eyebrow"><i></i> WASTELAND CHRONICLES / VOL. 03</div>
+            <h1>文明已逝，<em>钢铁未熄。</em></h1>
+            <p>五种战争遗物，三片末日荒原。驾驶你的机甲，穿越最后一道铁幕。</p>
           </div>
           <div class="sector">
-            <span>战区 07 <b>ONLINE</b></span
-            ><strong>深潮铸造厂</strong><small>THE DROWNED FOUNDRY</small>
+            <span>战区选择 <b>03 SECTORS</b></span>
+            <select id="map" aria-label="选择战场">
+              <option value="dunes">01 / 沙海残骸</option>
+              <option value="rust">02 / 铁锈墓场</option>
+              <option value="ash">03 / 灰烬荒原</option>
+            </select>
+            <select id="language" aria-label="Language / 語言">
+              <option value="zh-CN">简体中文</option>
+              <option value="zh-TW">繁體中文</option>
+              <option value="en">English</option>
+            </select>
           </div>
         </section>
         <div class="workspace">
@@ -124,7 +133,7 @@
             <div class="arena-wrap">
               <div id="game"></div>
               <div class="arena-meta">
-                <span>SECTOR 07 / 深潮铸造厂</span
+                <span id="map-label">SECTOR 01 / 沙海残骸</span
                 ><span>ORIGINAL PIXEL ART</span>
               </div>
               <div class="overlay" id="overlay">
@@ -223,7 +232,7 @@
       </main>
       <footer>
         <span>IRON VEIL <i>/</i> © 2026 Hublot Cheung</span
-        ><span>原创作品 · 非商业交流学习 · 侵权必究 <b>V2.0</b></span>
+        ><span>原创作品 · 非商业交流学习 · 侵权必究 <b>V3.0</b></span>
       </footer>
     </div>
     <dialog id="manual">
@@ -291,7 +300,9 @@
     <noscript>请启用 JavaScript 运行铁幕决斗。</noscript>
     <script src="vendor/phaser.min.js"></script>
     <script src="src/roster.js"></script>
+    <script src="src/i18n.js"></script>
     <script src="src/model.js"></script>
+    <script src="src/chassis.js"></script>
     <script src="src/art.js"></script>
     <script src="src/audio.js"></script>
     <script src="src/main.js"></script>

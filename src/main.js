@@ -1,6 +1,7 @@
 /* IRON VEIL · © 2026 Hublot Cheung · 非商业交流学习 · 侵权必究 */
 (function () {
   "use strict";
+  const t = MechI18n.t;
   const $ = (id) => document.getElementById(id),
     sound = new MechSynth(),
     keys = new Set(),
@@ -12,6 +13,7 @@
     volume: 60,
     shake: !reduceMotion,
     sound: false,
+    map: "dunes",
   };
   try {
     const saved = JSON.parse(localStorage.getItem("iron-veil-v2") || "{}");
@@ -22,6 +24,8 @@
     if (typeof saved.shake === "boolean")
       preferences.shake = saved.shake && !reduceMotion;
     if (typeof saved.sound === "boolean") preferences.sound = saved.sound;
+    if (["dunes", "rust", "ash"].includes(saved.map))
+      preferences.map = saved.map;
   } catch {
     /* Private/file browsing may deny storage; gameplay still works. */
   }
@@ -63,11 +67,11 @@
     $("shake").checked = preferences.shake;
     sound.volume = preferences.volume / 100;
     sound.enabled = preferences.sound;
-    $("sound").textContent = "音效 " + (sound.enabled ? "ON" : "OFF");
+    $("sound").textContent = t("音效") + " " + (sound.enabled ? "ON" : "OFF");
     $("sound").setAttribute("aria-pressed", String(sound.enabled));
     $("sound").setAttribute(
       "aria-label",
-      sound.enabled ? "关闭音效" : "开启音效",
+      t(sound.enabled ? "关闭音效" : "开启音效"),
     );
   }
   function input() {
@@ -95,11 +99,11 @@
       .forEach((b) => b.classList.remove("pressed"));
   }
   function panel(kicker, title, copy, action, hint) {
-    $("overlay-kicker").textContent = kicker;
-    $("overlay-title").textContent = title;
+    $("overlay-kicker").textContent = t(kicker);
+    $("overlay-title").textContent = t(title);
     $("overlay-copy").textContent = copy;
-    $("start").innerHTML = action + " <span>↗</span>";
-    $("overlay-hint").textContent = hint;
+    $("start").innerHTML = t(action) + " <span>↗</span>";
+    $("overlay-hint").textContent = t(hint);
     $("overlay").hidden = false;
   }
   function reset() {
@@ -116,22 +120,29 @@
     noteTime = 0;
     clearInput();
     $("combat-note").textContent = "";
-    $("status").textContent = "系统就绪";
+    $("status").textContent = t("系统就绪");
     $("pause").textContent = "Ⅱ";
-    $("pause").setAttribute("aria-label", "暂停游戏");
-    $("mode-label").textContent =
-      battle.mode === "training" ? " / TRAINING" : " / SOLO VS CPU";
+    $("pause").setAttribute("aria-label", t("暂停游戏"));
+    $("mode-label").textContent = t(
+      battle.mode === "training" ? " / TRAINING" : " / SOLO VS CPU",
+    );
     $("difficulty").disabled = battle.mode === "training";
     $("battle-tip").innerHTML =
       battle.mode === "training"
-        ? "训练场：敌人静止，终结技快速充能。"
-        : "终结技能量充满后，按 <kbd>Q</kbd> 释放。";
+        ? t("训练场：敌人静止，终结技快速充能。")
+        : t("终结技能量充满后，按") + " <kbd>Q</kbd> " + t("释放。");
     panel(
       battle.mode === "training"
         ? "TRAINING SIMULATION"
         : "ALL SYSTEMS NOMINAL",
       "准备出击",
-      `${battle.fighters[0].mech.name}已整备。${battle.mode === "training" ? "自由试验你的终结协议。" : "唤醒引擎，进入深潮铸造厂。"}`,
+      battle.fighters[0].mech.name +
+        t("已整备。") +
+        t(
+          battle.mode === "training"
+            ? "自由试验你的终结协议。"
+            : "唤醒引擎，踏入荒原。",
+        ),
       "启动" + (battle.mode === "training" ? "训练" : "对战"),
       battle.mode === "training"
         ? "ENTER 开始 · 无时限 / 快速充能"
@@ -144,9 +155,11 @@
     if (battle.state === "paused") {
       battle.state = countdown > 0 ? "countdown" : "playing";
       $("overlay").hidden = true;
-      $("status").textContent = "战斗进行中";
+      $("status").textContent = t(
+        battle.mode === "training" ? "训练进行中" : "战斗进行中",
+      );
       $("pause").textContent = "Ⅱ";
-      $("pause").setAttribute("aria-label", "暂停游戏");
+      $("pause").setAttribute("aria-label", t("暂停游戏"));
       return;
     }
     if (battle.state === "ended") {
@@ -157,7 +170,7 @@
       battle.state = "countdown";
       countdown = 1.8;
       $("overlay").hidden = true;
-      $("status").textContent = "引擎启动中";
+      $("status").textContent = t("引擎启动中");
       sound.play("start");
     }
   }
@@ -173,13 +186,13 @@
     panel(
       "COMBAT SUSPENDED",
       "战斗暂停",
-      "下一次出击，更精准。",
+      t("下一次出击，更精准。"),
       "继续战斗",
       "P / ESC / ENTER 继续",
     );
-    $("status").textContent = "战斗暂停";
+    $("status").textContent = t("战斗暂停");
     $("pause").textContent = "▶";
-    $("pause").setAttribute("aria-label", "继续游戏");
+    $("pause").setAttribute("aria-label", t("继续游戏"));
   }
   function hud() {
     battle.fighters.forEach((f, i) => {
@@ -198,7 +211,7 @@
       $("ult" + i).textContent =
         (i === 0 ? "Q" : "ULT") +
         " · " +
-        (f.charge >= 100 ? "READY" : Math.floor(f.charge) + "%");
+        (f.charge >= 100 ? t("READY") : Math.floor(f.charge) + "%");
       $("charge" + i).parentElement.parentElement.classList.toggle(
         "ready",
         f.charge >= 100,
@@ -209,13 +222,15 @@
         ? "∞"
         : String(Math.ceil(battle.time)).padStart(2, "0");
     $("round").textContent = String(round).padStart(2, "0");
-    $("round-label").textContent = {
-      ready: "STANDBY",
-      countdown: "IGNITION",
-      playing: "ENGAGE",
-      paused: "PAUSED",
-      ended: "COMPLETE",
-    }[battle.state];
+    $("round-label").textContent = t(
+      {
+        ready: "STANDBY",
+        countdown: "IGNITION",
+        playing: "ENGAGE",
+        paused: "PAUSED",
+        ended: "COMPLETE",
+      }[battle.state],
+    );
   }
   function burst(e) {
     const col =
@@ -267,7 +282,7 @@
           e.type === "hit" ? 0.0018 : 0.004,
         );
       if (e.type === "break") {
-        $("combat-note").textContent = "护盾过载";
+        $("combat-note").textContent = t("护盾过载");
         noteTime = 0.8;
       }
       if (e.type === "ultimate") {
@@ -286,15 +301,13 @@
               ? "MISSION COMPLETE"
               : "SYSTEM OFFLINE",
           draw ? "势均力敌" : win ? "战斗胜利" : "机甲损毁",
-          `${battle.fighters[0].mech.name} · 造成 ${Math.round(battle.damage[0])} 伤害 / 命中 ${battle.hits[0]} 次`,
+          `${battle.fighters[0].mech.name} · ${t("造成")} ${Math.round(battle.damage[0])} ${t("伤害 / 命中")} ${battle.hits[0]} ${t("次")}`,
           "再战一局",
-          `本次战绩 ${wins} 胜 / ${losses} 负 · ENTER 再战`,
+          `${t("本次战绩")} ${wins} ${t("胜")} / ${losses} ${t("负 · ENTER 再战")}`,
         );
-        $("status").textContent = draw
-          ? "战斗平局"
-          : win
-            ? "任务完成"
-            : "战斗结束";
+        $("status").textContent = t(
+          draw ? "战斗平局" : win ? "任务完成" : "战斗结束",
+        );
         clearInput();
         $("combat-note").textContent = "";
       }
@@ -316,7 +329,7 @@
       .map(
         (s, i) =>
           '<div class="stat">' +
-          ["机动", "火力", "装甲"][i] +
+          t(["机动", "火力", "装甲"][i]) +
           "<div>" +
           Array.from(
             { length: 5 },
@@ -334,13 +347,14 @@
   MechRoster.forEach((m, i) => {
     const option = document.createElement("option");
     option.value = i;
-    option.textContent = m.name + " / " + m.en;
+    option.textContent =
+      MechI18n.locale === "en" ? m.name : m.name + " / " + m.en;
     $("enemy").append(option);
     const card = document.createElement("button");
     card.className = "frame-card";
     card.style.setProperty("--mech", m.color);
     card.setAttribute("aria-pressed", String(i === 0));
-    card.setAttribute("aria-label", "选择" + m.name + " · " + m.role);
+    card.setAttribute("aria-label", t("选择") + m.name + " · " + m.role);
     card.innerHTML =
       '<span class="serial">' +
       m.serial +
@@ -359,6 +373,25 @@
     MechArt.portrait(card.querySelector("canvas"), m);
   });
   $("enemy").value = "1";
+  $("map").value = preferences.map;
+  function updateMap() {
+    const names = { dunes: "沙海残骸", rust: "铁锈墓场", ash: "灰烬荒原" };
+    $("map-label").textContent =
+      "SECTOR 0" +
+      (["dunes", "rust", "ash"].indexOf(preferences.map) + 1) +
+      " / " +
+      t(names[preferences.map]);
+    if (scene?.bg)
+      MechArt.background(scene.bg.getContext("2d"), preferences.map);
+  }
+  updateMap();
+  $("map").addEventListener("change", () => {
+    preferences.map = $("map").value;
+    updateMap();
+    save();
+    reset();
+    $("map").blur();
+  });
   applyPreferences();
   selectFrame(0);
   class Arena extends Phaser.Scene {
@@ -375,11 +408,8 @@
       this.bg = document.createElement("canvas");
       this.bg.width = 960;
       this.bg.height = 420;
-      MechArt.background(this.bg.getContext("2d"));
-      this.game.canvas.setAttribute(
-        "aria-label",
-        "深潮铸造厂：原创像素机甲对战画面",
-      );
+      MechArt.background(this.bg.getContext("2d"), preferences.map);
+      this.game.canvas.setAttribute("aria-label", t("像素机甲对战画面"));
       this.game.canvas.setAttribute("role", "img");
     }
     update(_, delta) {
@@ -397,11 +427,12 @@
       if (battle.state === "countdown") {
         countdown -= dt;
         $("combat-note").textContent =
-          countdown > 0.35 ? String(Math.ceil(countdown - 0.35)) : "交战！";
+          countdown > 0.35 ? String(Math.ceil(countdown - 0.35)) : t("交战！");
         if (countdown <= 0) {
           battle.state = "playing";
-          $("status").textContent =
-            battle.mode === "training" ? "训练进行中" : "战斗进行中";
+          $("status").textContent = t(
+            battle.mode === "training" ? "训练进行中" : "战斗进行中",
+          );
           noteTime = 0.35;
         }
       } else if (battle.state === "playing") {
@@ -437,7 +468,7 @@
     panel(
       "ENGINE MISSING",
       "引擎未加载",
-      "请确认 vendor/phaser.min.js 随游戏一起解压。",
+      t("请确认 vendor/phaser.min.js 随游戏一起解压。"),
       "引擎未加载",
       "",
     );
@@ -504,7 +535,7 @@
       if (document.fullscreenElement) await document.exitFullscreen();
       else await $("machine").requestFullscreen();
     } catch {
-      $("battle-tip").textContent = "此浏览器不支持全屏；可横屏游玩。";
+      $("battle-tip").textContent = t("此浏览器不支持全屏；可横屏游玩。");
     }
   });
   document.addEventListener("keydown", (e) => {
@@ -566,6 +597,7 @@
       value: Object.freeze({
         snapshot: () => ({
           state: battle.state,
+          locale: MechI18n.locale,
           mode: battle.mode,
           time: battle.time,
           particles: particles.length,
