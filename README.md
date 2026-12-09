@@ -11,9 +11,11 @@
 
 ## 点击即玩
 
-**[▶ 立即游玩 · 无需下载](https://37ooe0yy9abiioq1qck.traesite.bytedance.net/?lang=zh-CN)**
+**[▶ 立即游玩 · 无需下载](https://hublotcheung.github.io/iron-veil/?lang=zh-CN)**
 
-[繁體中文](https://37ooe0yy9abiioq1qck.traesite.bytedance.net/?lang=zh-TW) · [English](https://37ooe0yy9abiioq1qck.traesite.bytedance.net/?lang=en) · [发布记录](docs/DEPLOYMENT.md)
+[繁體中文](https://hublotcheung.github.io/iron-veil/?lang=zh-TW) · [English](https://hublotcheung.github.io/iron-veil/?lang=en) · [发布记录](docs/DEPLOYMENT.md)
+
+由 GitHub Pages 托管，可通过公网浏览器访问，无需公司网络或下载安装。
 
 语言选择器位于页面上方，地图和语言在手机上同样可选。切换语言将重新加载页面；切换地图、机甲、对手、难度或模式会重置本局。地图与语言偏好会自动保存。也可使用 URL 参数 `?lang=en`、`?lang=zh-TW`、`?lang=zh-CN` 分享指定语言。
 

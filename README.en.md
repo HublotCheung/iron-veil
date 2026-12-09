@@ -11,9 +11,11 @@ An original pixel mech arena by Hublot Cheung. V3 introduces five independently 
 
 ## Play instantly
 
-**[▶ Play now — no download](https://37ooe0yy9abiioq1qck.traesite.bytedance.net/?lang=en)**
+**[▶ Play now — no download](https://hublotcheung.github.io/iron-veil/?lang=en)**
 
-[简体中文](https://37ooe0yy9abiioq1qck.traesite.bytedance.net/?lang=zh-CN) · [繁體中文](https://37ooe0yy9abiioq1qck.traesite.bytedance.net/?lang=zh-TW) · [Deployment record](docs/DEPLOYMENT.md)
+[简体中文](https://hublotcheung.github.io/iron-veil/?lang=zh-CN) · [繁體中文](https://hublotcheung.github.io/iron-veil/?lang=zh-TW) · [Deployment record](docs/DEPLOYMENT.md)
+
+Hosted publicly on GitHub Pages. No company network, download or installation is required.
 
 Choose a language and battlefield above the arena. Share a language-specific URL with `?lang=en`, `?lang=zh-CN` or `?lang=zh-TW`. Language changes reload the page. Map, chassis, opponent, mode or difficulty changes reset the round.
 

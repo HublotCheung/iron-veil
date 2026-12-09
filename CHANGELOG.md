@@ -1,6 +1,14 @@
 <!-- IRON VEIL · © 2026 Hublot Cheung · 非商业交流学习 · 侵权必究 -->
 # 更新记录
 
+## 3.0.0 发布入口修正 — 2026-12-09
+
+- 在线版迁移至 GitHub Pages 公网地址 `https://hublotcheung.github.io/iron-veil/`。
+- 撤下此前站点，同步修正中英文 README、发布说明、仓库网站入口和离线包内文档。
+- 配置 `main` 根目录自动发布与 `.nojekyll`。
+
+English: Move instant play to public GitHub Pages, remove the previous site, and update repository/release/archive links.
+
 ## 3.0.0 — 2026-12-09
 
 - 重绘五套独立机体：反关节剑士、履带炮台、悬浮异形、鸟型长枪机、重盾堡垒。

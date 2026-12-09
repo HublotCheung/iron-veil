@@ -1,7 +1,9 @@
 <!-- IRON VEIL · © 2026 Hublot Cheung · 非商业交流学习 · 侵权必究 -->
 # IRON VEIL 3.0 — 末日荒原 / Wasteland Chronicles
 
-**[立即游玩](https://37ooe0yy9abiioq1qck.traesite.bytedance.net/?lang=zh-CN) · [繁體中文](https://37ooe0yy9abiioq1qck.traesite.bytedance.net/?lang=zh-TW) · [Play in English](https://37ooe0yy9abiioq1qck.traesite.bytedance.net/?lang=en)**
+**[立即游玩](https://hublotcheung.github.io/iron-veil/?lang=zh-CN) · [繁體中文](https://hublotcheung.github.io/iron-veil/?lang=zh-TW) · [Play in English](https://hublotcheung.github.io/iron-veil/?lang=en)**
+
+在线版托管于 GitHub Pages，无需公司网络。Publicly hosted on GitHub Pages; no company network required.
 
 五台机甲全部重新设计：反关节剑士、履带炮台、悬浮异形、鸟型光矛机、非对称重盾堡垒。增加沙海残骸、铁锈墓场、灰烬荒原三张地图，使用风沙、氧化铁与灰白废土色调。每台机体保留自己的终结技和粒子特效。
 
