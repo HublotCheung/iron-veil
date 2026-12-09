@@ -1,0 +1,10 @@
+# IRON VEIL · © 2026 Hublot Cheung · 非商业交流学习 · 侵权必究
+* text=auto
+*.js text eol=lf
+*.cjs text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.png binary
+vendor/phaser.min.js linguist-vendored=true

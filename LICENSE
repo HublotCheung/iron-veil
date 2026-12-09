@@ -1,0 +1,46 @@
+IRON VEIL Noncommercial Learning License 1.0
+© 2026 Hublot Cheung. All rights reserved.
+原创作品 · 非商业交流学习 · 侵权必究
+
+1. Scope and ownership
+Original source code, artwork, user interface, documentation, and synthesized
+audio authored for IRON VEIL / 铁幕决斗 are claimed by Hublot Cheung to the
+extent copyright subsists under applicable law. No ownership is claimed over
+third-party software, names, general ideas, or material not owned by the author.
+
+2. Limited permission
+Permission is granted to individuals and educational communities to use, copy,
+study, modify, and share the original project solely for noncommercial learning,
+research, demonstration, and discussion, subject to all conditions below.
+
+3. Attribution and redistribution
+Retain this license, all copyright notices, authorship credits, and project
+watermarks in copies and derivatives. Clearly identify modifications and their
+authors without misrepresenting the original author. Distribute any permitted
+derivative of the original project content under these same terms.
+
+4. Uses requiring separate written permission
+Commercial use, sale, paid access, monetized distribution, advertising-supported
+products, relicensing, and selling or commercially redistributing extracted
+assets require prior written permission from Hublot Cheung. Public availability
+of this repository does not grant an unrestricted open-source license.
+
+5. Third-party components
+Third-party components are excluded from this license and remain governed by
+their own licenses. In particular, Phaser remains under its original MIT license
+in vendor/PHASER-LICENSE.txt. Distribution watermarks do not restrict rights
+already granted by that license.
+
+6. Disclaimer
+THE ORIGINAL PROJECT IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND
+NONINFRINGEMENT. TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE AUTHOR IS NOT LIABLE
+FOR CLAIMS OR DAMAGES ARISING FROM USE OF THE PROJECT.
+
+7. Termination
+Permission ends upon failure to comply with these terms. Rights not expressly
+granted are reserved. Unauthorized use may be pursued under applicable law.
+
+中文说明：原创内容仅供非商业学习、研究、展示和交流；允许在保留本许可、
+署名和水印并注明修改的前提下复制、修改和分享。商业用途须另行取得
+Hublot Cheung 的书面许可。第三方内容依其原许可。侵权必究。

@@ -1,0 +1,19 @@
+# IRON VEIL · © 2026 Hublot Cheung · 非商业交流学习 · 侵权必究
+name: Battle simulation
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  combat:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm test
+      - name: Check browser JavaScript syntax
+        run: |
+          for file in src/*.js; do node --check "$file"; done

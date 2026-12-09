@@ -1,0 +1,299 @@
+<!doctype html>
+<!-- IRON VEIL · © 2026 Hublot Cheung · 非商业交流学习 · 侵权必究 -->
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#0c1218" />
+    <meta name="author" content="Hublot Cheung" />
+    <meta
+      name="description"
+      content="铁幕决斗 IRON VEIL：原创像素机甲竞技场，五台机甲、五种终结技，支持离线与触屏。"
+    />
+    <title>IRON VEIL / 铁幕决斗</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <a class="brand" href="./index.html"
+          ><span class="brand-mark">Ⅳ</span
+          ><span>IRON VEIL<small>铁 幕 决 斗</small></span></a
+        >
+        <nav aria-label="主导航">
+          <a href="#machine" class="active">竞技场 <span>01</span></a
+          ><a href="#hangar">机库 <span>05</span></a
+          ><button id="help">操作手册 ↗</button>
+        </nav>
+        <button
+          class="settings-button"
+          id="settings-open"
+          aria-label="打开游戏设置"
+        >
+          ⚙ <span>系统设置</span>
+        </button>
+      </header>
+      <main>
+        <section class="intro">
+          <div>
+            <div class="eyebrow"><i></i> MECH COMBAT EXPERIMENT / VOL. 02</div>
+            <h1>于废墟中，<em>再度觉醒。</em></h1>
+            <p>五种钢铁意志。一座沉默的铸造厂。由你决定，谁站到最后。</p>
+          </div>
+          <div class="sector">
+            <span>战区 07 <b>ONLINE</b></span
+            ><strong>深潮铸造厂</strong><small>THE DROWNED FOUNDRY</small>
+          </div>
+        </section>
+        <div class="workspace">
+          <section class="machine" id="machine" aria-label="机甲竞技场">
+            <div class="toolbar">
+              <span
+                ><i class="live-dot"></i> <b id="status">系统就绪</b
+                ><small id="mode-label"> / SOLO VS CPU</small></span
+              >
+              <div>
+                <button id="sound" aria-label="开启音效" aria-pressed="false">
+                  音效 OFF</button
+                ><button id="pause" aria-label="暂停游戏">Ⅱ</button
+                ><button id="fullscreen" aria-label="全屏游戏">⛶</button>
+              </div>
+            </div>
+            <div class="hud">
+              <div class="pilot" id="pilot0">
+                <div class="pilot-heading">
+                  <span
+                    ><small>01 / PILOT</small
+                    ><strong id="name0">苍隼</strong></span
+                  ><b id="hp0">100</b>
+                </div>
+                <div
+                  class="health-track"
+                  role="progressbar"
+                  aria-label="玩家血量"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="100"
+                >
+                  <i id="health0"></i>
+                </div>
+                <div class="energy-line">
+                  <span>EN</span>
+                  <div><i id="energy0"></i></div>
+                  <span id="en0">100</span>
+                </div>
+                <div class="charge-line">
+                  <div><i id="charge0"></i></div>
+                  <span id="ult0">Q · 20%</span>
+                </div>
+              </div>
+              <div class="clock">
+                <span>ROUND <b id="round">01</b></span
+                ><strong id="timer">90</strong
+                ><small id="round-label">STANDBY</small>
+              </div>
+              <div class="pilot" id="pilot1">
+                <div class="pilot-heading">
+                  <span
+                    ><small>02 / CPU</small
+                    ><strong id="name1">赤獒</strong></span
+                  ><b id="hp1">140</b>
+                </div>
+                <div
+                  class="health-track"
+                  role="progressbar"
+                  aria-label="电脑血量"
+                  aria-valuemin="0"
+                  aria-valuemax="140"
+                  aria-valuenow="140"
+                >
+                  <i id="health1"></i>
+                </div>
+                <div class="energy-line">
+                  <span>EN</span>
+                  <div><i id="energy1"></i></div>
+                  <span id="en1">100</span>
+                </div>
+                <div class="charge-line">
+                  <div><i id="charge1"></i></div>
+                  <span id="ult1">ULT · 20%</span>
+                </div>
+              </div>
+            </div>
+            <div class="arena-wrap">
+              <div id="game"></div>
+              <div class="arena-meta">
+                <span>SECTOR 07 / 深潮铸造厂</span
+                ><span>ORIGINAL PIXEL ART</span>
+              </div>
+              <div class="overlay" id="overlay">
+                <div class="start-panel">
+                  <small id="overlay-kicker">ALL SYSTEMS NOMINAL</small>
+                  <h2 id="overlay-title">准备出击</h2>
+                  <p id="overlay-copy">选择你的机甲，唤醒沉睡的引擎。</p>
+                  <button id="start" class="primary">
+                    启动对战 <span>↗</span></button
+                  ><small id="overlay-hint">ENTER 开始 · 每局 90 秒</small>
+                </div>
+              </div>
+              <div
+                id="combat-note"
+                class="combat-note"
+                aria-live="polite"
+              ></div>
+            </div>
+            <div class="machine-bottom">
+              <span id="battle-tip"
+                >终结技能量充满后，按 <kbd>Q</kbd> 释放。</span
+              ><button id="restart">↻ 重开 <kbd>R</kbd></button>
+            </div>
+            <div class="touch-controls" aria-label="触屏操作">
+              <button data-key="KeyA" aria-label="向左移动">◀</button
+              ><button data-key="KeyD" aria-label="向右移动">▶</button
+              ><button data-key="KeyW">跳跃</button
+              ><button data-key="ShiftLeft">冲刺</button
+              ><button data-key="KeyJ">斩击</button
+              ><button data-key="KeyK">射击</button
+              ><button data-key="KeyL">防御</button
+              ><button data-key="KeyQ" class="ultimate-touch">终结技</button>
+            </div>
+          </section>
+          <aside class="inspector" aria-label="当前机甲与对战设置">
+            <div class="inspector-top">
+              <span class="eyebrow">ACTIVE FRAME</span
+              ><span id="selected-serial">KV–01</span>
+            </div>
+            <div class="portrait-wrap">
+              <span class="portrait-grid"></span
+              ><canvas
+                id="portrait"
+                width="250"
+                height="190"
+                aria-label="当前机甲像素模型"
+              ></canvas
+              ><span class="portrait-caption">ORIGINAL CHASSIS / 2026</span>
+            </div>
+            <div class="selected-heading">
+              <h2 id="selected-name">苍隼</h2>
+              <span id="selected-en">KESTREL</span>
+            </div>
+            <span id="selected-role" class="role">高速 / 近战</span>
+            <div class="stats" id="stats"></div>
+            <div class="ultimate-info">
+              <span>终结协议 <kbd>Q</kbd></span
+              ><strong id="ult-name">瞬影 · 四连斩</strong>
+              <p id="ult-description"></p>
+            </div>
+            <div class="match-settings">
+              <label for="enemy">对手机甲</label
+              ><select id="enemy" aria-label="选择对手机甲"></select
+              ><label for="difficulty">电脑等级</label
+              ><select id="difficulty">
+                <option value="easy">新兵</option>
+                <option value="normal" selected>标准</option>
+                <option value="hard">精英</option></select
+              ><label for="mode">战斗模式</label
+              ><select id="mode">
+                <option value="duel">竞技对战 · 90 秒</option>
+                <option value="training">训练场 · 无限终结技充能</option>
+              </select>
+            </div>
+          </aside>
+        </div>
+        <section id="hangar" class="hangar">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">CHOOSE YOUR FRAME</span>
+              <h2>机甲整备库 <small>/ 05</small></h2>
+            </div>
+            <p>切换机甲将重新整备本局 <span>↙</span></p>
+          </div>
+          <div id="roster" class="roster" aria-label="选择玩家机甲"></div>
+          <p id="frame-description" class="frame-description"></p>
+        </section>
+        <section class="controls" aria-label="键盘操作">
+          <span class="eyebrow">PILOT CONTROLS</span>
+          <span><kbd>A</kbd><kbd>D</kbd> 移动</span
+          ><span><kbd>W</kbd> 跳跃</span><span><kbd>J</kbd> 斩击</span
+          ><span><kbd>K</kbd> 射击</span><span><kbd>L</kbd> 防御</span
+          ><span><kbd>SHIFT</kbd> 冲刺</span
+          ><span class="accent"><kbd>Q</kbd> 终结技</span>
+        </section>
+      </main>
+      <footer>
+        <span>IRON VEIL <i>/</i> © 2026 Hublot Cheung</span
+        ><span>原创作品 · 非商业交流学习 · 侵权必究 <b>V2.0</b></span>
+      </footer>
+    </div>
+    <dialog id="manual">
+      <form method="dialog">
+        <button class="close" aria-label="关闭操作手册">×</button>
+      </form>
+      <span class="eyebrow">FIELD MANUAL</span>
+      <h2>驾驶员操作手册</h2>
+      <p>
+        选择五台原创机甲中的一台与电脑交战。90
+        秒内击毁对方获胜；时间耗尽时比较剩余生命百分比，相同则平局。
+      </p>
+      <dl>
+        <dt>A / D 或 ← / →</dt>
+        <dd>左右移动，机甲自动朝向对手。</dd>
+        <dt>W / ↑ / 空格</dt>
+        <dd>跳跃，躲避射击和地面攻击。</dd>
+        <dt>J / K</dt>
+        <dd>近身斩击 / 远程射击。射击消耗 12 EN。</dd>
+        <dt>L / Shift</dt>
+        <dd>
+          按住防御，正面减伤 80%；冲刺消耗 22 EN，无无敌帧。能量耗尽会破盾。
+        </dd>
+        <dt>Q · 终结协议</dt>
+        <dd>
+          终结技能量达到 100%
+          时释放。随时间、造成和承受伤害充能。留意落点预警，远离攻击范围。
+        </dd>
+        <dt>P / Esc · 暂停，R · 重开</dt>
+        <dd>
+          切换窗口自动暂停。训练场敌人静止，生命耗尽自动恢复，玩家终结技快速充能。
+        </dd>
+      </dl>
+      <p>
+        手机可使用竞技场下方的触摸按钮；横屏游玩视野更宽。设置面板可调粒子密度、音量与屏幕震动。
+      </p>
+      <button class="primary" id="manual-done">了解，准备出击 ↗</button>
+    </dialog>
+    <dialog id="settings">
+      <form method="dialog">
+        <button class="close" aria-label="关闭设置">×</button>
+      </form>
+      <span class="eyebrow">SYSTEM PREFERENCES</span>
+      <h2>系统设置</h2>
+      <label class="setting-row"
+        >粒子密度<select id="quality">
+          <option value="high">高 · 丰富粒子</option>
+          <option value="low">低 · 节能模式</option>
+        </select></label
+      ><label class="setting-row"
+        >音效音量<input
+          id="volume"
+          type="range"
+          min="0"
+          max="100"
+          value="60" /></label
+      ><label class="setting-row"
+        >屏幕震动<input id="shake" type="checkbox" checked
+      /></label>
+      <p>
+        设置自动保存在此浏览器。系统启用「减少动态效果」时默认关闭震动并降低粒子密度。
+      </p>
+      <button class="primary" id="settings-done">保存并关闭 ↗</button>
+    </dialog>
+    <noscript>请启用 JavaScript 运行铁幕决斗。</noscript>
+    <script src="vendor/phaser.min.js"></script>
+    <script src="src/roster.js"></script>
+    <script src="src/model.js"></script>
+    <script src="src/art.js"></script>
+    <script src="src/audio.js"></script>
+    <script src="src/main.js"></script>
+  </body>
+</html>

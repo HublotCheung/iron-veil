@@ -1,0 +1,11 @@
+# IRON VEIL · © 2026 Hublot Cheung · 非商业交流学习 · 侵权必究
+.DS_Store
+node_modules/
+*.log
+.env
+.env.*
+!.env.example
+coverage/
+test-results/
+playwright-report/
+*.zip
