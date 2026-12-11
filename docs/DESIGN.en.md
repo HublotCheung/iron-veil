@@ -1,11 +1,29 @@
 <!-- IRON VEIL · © 2026 Hublot Cheung · Noncommercial learning · All rights reserved · 侵权必究 -->
-# V4 Art and Technical Design — Wasteland Controls
+# V5 Game Design — A Signal in the Ash
 
 [中文版](DESIGN.md)
 
+[Architecture and state machines](ARCHITECTURE.md) · [Research and detailed timing / 中文](REDESIGN-v5.md) · [Validation](VALIDATION.md)
+
+## Combat and operation loop
+
+Read an attack → choose guard, movement or offense → change energy and impact → exploit an exposed opponent → recover and read again. V5 connects this combat loop to three story chapters with two recovery choices and two endings.
+
+- Five action profiles separate windup, active frames and recovery. Tap or hold melee to chain three attacks. Strike two has 85% damage and a faster startup; strike three has 140% damage, 150% impact, extra reach and longer recovery. Melee buffers for 140 ms.
+- A fresh guard has a 120 ms deflection window and a 550 ms reactivation cooldown. Success prevents damage, restores 14 EN, adds 8 ultimate charge and empowers the next melee hit by 20% for up to 1.2 s. Gravity ticks cannot be deflected.
+- Impact reaches 100 to expose a fighter for 0.8 s with 25% extra incoming damage. Impact decays at 26/s after 1.8 s without a new hit. A 1 s recovery grace period prevents consecutive stagger locks.
+- Boosting costs 22 EN and evades ordinary melee/projectiles during its middle 100 ms, not ultimate fields. Brief hitstop is quantized to the fixed 60 Hz simulation.
+- Standard core has no modifiers. Skirmish trades 12% max HP for 12% speed and 20% EN recovery. Siege gains 15% max HP and 20% impact for 12% less speed and 15% less EN recovery.
+
+The courier Eve follows a lost convoy beacon; archivist Noor identifies an old rescue channel. Hound guards the dune relay, Wraith enforces a forgotten quarantine in the rust district, and Seraph seals the evacuation gate. At the end, the pilot can power the last train or broadcast the city's archive.
+
+Each of the first two victories offers an unused upgrade: rescue repairs 35% max HP and reduces later damage by 10%; reactor repairs 20% and increases EN recovery by 25%; impact array repairs 20% and increases impact by 25%. Upgrades last for this operation only. Frame/core/difficulty lock for the run; failures retry the current chapter at its starting HP. Validated local saves occur between chapters, not every combat frame.
+
+Official design references are AC6's [impact and assembly guide](https://www.bandainamcoent.com/news/armored-core-6-fires-of-rubicon-beginners-guide), [Dead Cells' pattern-based combat](https://deadcells.com/), and [HARDCORE MECHA's 2D handling/campaign description](https://store.steampowered.com/app/746580/HARDCORE_MECHA/), accessed 2026-12-11. These are feature references, not evidence of equivalent production quality or player retention. All assets and story remain original.
+
 ## Visual direction
 
-Wind erosion, salvaged steel, faded military paint and relics of war define the world. Backgrounds use sand gold, oxidized red or bone-white gray green. Dark foreground silhouettes separate the battlefield from the horizon; brighter armor edges keep fighters legible. UI colors are charcoal `#201f1b`, sand gold `#e2bc77` and bone white `#eee4cf`.
+Wind erosion, salvaged steel, faded military paint and relics of war define the world. The emotional promise is to win one dawn for the survivors. Backgrounds use cool teal and sand gold, oxidized red or bone-white gray green. Dark foreground silhouettes separate the battlefield from the horizon; brighter armor edges keep fighters legible. UI colors are charcoal `#171c1d`, aged brass `#d8bd88` and bone white `#eee9dc`.
 
 The original art studies pixel silhouette, faceted light and material wear. It does not use another game's characters, images, sound or code.
 
@@ -25,9 +43,9 @@ These are layered procedural **2D** models, not 3D meshes. Combat uses simplifie
 
 ## Three environments
 
-- **Dune Wreckage:** sand-gold sky, hollow towers, collapsed motorway, buried transport hull and faded hazard signs.
-- **Rust Graveyard:** oxidized sky, chimneys, cranes, overlapping containers and metal debris.
-- **Ash Expanse:** bone-white light, gray-green ruins, dead trees and an abandoned train.
+- **Dune Wreckage:** cool teal sky, gold ground, broken relay antenna, collapsed motorway and buried transport hull.
+- **Rust Graveyard:** oxidized sky, furnace grilles, chimneys, cranes and metal debris.
+- **Ash Expanse:** bone-white light, evacuation gate, gray-green ruins and an abandoned train.
 
 Each map includes distant, middle and foreground layers, windborne dust, wrecked vehicles, gravel and fractured ground. Backgrounds are cached at creation and on map changes. All maps share floor y=348 and identical collision, AI and damage rules.
 
@@ -45,15 +63,15 @@ Chinese variants use distinct written forms and selected regional vocabulary. En
 
 ## Assets and delivery
 
-Phaser is bundled locally. No remote images, fonts or audio are required. Sound is synthesized with Web Audio. Locale screenshots live in `docs/gameplay-*.png`; maps, mobile and an ultimate frame have separate images. Original text files include attribution. Canvas and portraits have visible watermarks, and PNGs include copyright metadata. Third-party licenses retain their original ownership.
+Phaser is bundled locally. No remote images, fonts or audio are required. Web Audio combines tonal body/tail with filtered metallic transients. Aseprite MCP authored six 48×48 impact frames with a 190 ms contact-to-decay envelope. The editable source and Lua author/export scripts ship alongside runtime pixel data, cached into offscreen canvases. English and Simplified Chinese screenshots live in `docs/gameplay-*.png`; no Traditional Chinese screenshots are maintained. Original text files include attribution; canvas/portraits have visible watermarks and PNGs carry copyright metadata.
 
 ## Extension and limits
 
 New chassis require roster data, a dedicated drawing function, a `Battle.updateField()` ability, three-language copy and hit/evasion checks. New maps require a background branch and translated names.
 
-This is single-player CPU combat on a fixed 2D plane. There is no online matchmaking, progression save or background music. Controllers use the browser Gamepad API; physical compatibility remains unverified.
+This is single-player CPU combat and a three-chapter operation on a fixed 2D arena. Chapter progress and endings save locally; there is no cloud save, matchmaking, platforming campaign or background music. Controllers use the browser Gamepad API; physical compatibility remains unverified.
 
-## V4 input and adaptive rendering
+## Preserved input and adaptive rendering
 
 `src/input.js` supplies pure mapping, conflict-swap, storage-validation, deadzone, device-label and layout-boundary functions. `src/controls.js` combines keyboard, multitouch Pointer Events and Gamepad API polling into the same combat intent. Each action has two keyboard slots and two gamepad button/axis slots. Touch buttons can invoke any action, including start, pause and restart.
 

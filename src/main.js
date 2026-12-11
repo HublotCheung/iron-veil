@@ -39,6 +39,198 @@
     wins = 0,
     losses = 0;
   let hudClock = 0;
+  let operation = null,
+    endings = [],
+    storageAvailable = true;
+  try {
+    operation = MechOperation.restore(
+      JSON.parse(localStorage.getItem("iron-veil-operation-v1") || "null"),
+    );
+    const stored = JSON.parse(
+      localStorage.getItem("iron-veil-endings-v1") || "[]",
+    );
+    if (Array.isArray(stored))
+      endings = [
+        ...new Set(stored.filter((e) => ["people", "archive"].includes(e))),
+      ];
+  } catch {
+    storageAvailable = false;
+  }
+  function saveOperation() {
+    try {
+      localStorage.setItem("iron-veil-operation-v1", JSON.stringify(operation));
+      localStorage.setItem("iron-veil-endings-v1", JSON.stringify(endings));
+    } catch {
+      storageAvailable = false;
+    }
+  }
+  function operationUI() {
+    const active = $("mode").value === "operation";
+    const mission = MechOperation.missions[operation?.stage || 0];
+    $("operation-route").replaceChildren();
+    MechOperation.missions.forEach((m, i) => {
+      const item = document.createElement("li");
+      item.textContent = t(m.title);
+      item.className =
+        operation && i < operation.cleared
+          ? "cleared"
+          : active && i === operation?.stage
+            ? "current"
+            : "";
+      $("operation-route").append(item);
+    });
+    $("operation-launch").textContent =
+      t(
+        !operation
+          ? "开始远征"
+          : operation.phase === "complete"
+            ? "重新远征"
+            : "继续远征",
+      ) + " ↗";
+    $("intel-kicker").textContent = active
+      ? t(mission.callsign)
+      : t("任务简报");
+    $("intel-title").textContent = active
+      ? t(mission.title)
+      : t("读招、格挡、失衡、追击。");
+    $("intel-copy").textContent = active
+      ? t(mission.text)
+      : t("连按或按住斩击可接三段连招；第三段冲击更强。");
+    $("intel-hint").textContent = active
+      ? t(mission.hint)
+      : t("冲击积满会失衡 0.8 秒，承受伤害提高 25%。停止受击后冲击逐渐消退。");
+    for (const id of ["enemy", "map", "module"]) $(id).disabled = active;
+    $("difficulty").disabled = active || $("mode").value === "training";
+    document
+      .querySelectorAll(".frame-card")
+      .forEach((card) => (card.disabled = active));
+    document
+      .querySelectorAll(".training-only")
+      .forEach((el) => (el.hidden = $("mode").value !== "training"));
+    $("module-info").textContent = t(
+      MechCombat.modules[$("module").value].info,
+    );
+    $("storage-note").textContent = storageAvailable
+      ? ""
+      : t("存储不可用：本次进度仅在当前页面保留。");
+  }
+  function newOperation() {
+    operation = MechOperation.create(
+      selected,
+      $("module").value,
+      $("difficulty").value,
+    );
+    saveOperation();
+  }
+  function operationDialog() {
+    if (["playing", "countdown"].includes(battle.state)) pause();
+    clearInput();
+    const options = $("operation-options");
+    options.replaceChildren();
+    function choice(title, copy, action, id) {
+      const button = document.createElement("button");
+      button.className = "recovery-choice";
+      if (id) button.dataset.choice = id;
+      const strong = document.createElement("strong"),
+        small = document.createElement("span");
+      strong.textContent = t(title);
+      small.textContent = t(copy);
+      button.append(strong, small);
+      button.addEventListener("click", action);
+      options.append(button);
+    }
+    const phase = $("mode").value === "operation" ? operation?.phase : null;
+    $("operation-title").textContent = t("战地记录");
+    $("operation-copy").textContent =
+      t("已记录结局") + " · " + endings.length + " / 2";
+    if (phase === "salvage") {
+      $("operation-title").textContent = t("选择整备方案");
+      $("operation-copy").textContent = t(
+        "远征期间锁定机体与核心；失败可重试本章，战间进度自动保存。",
+      );
+      MechOperation.rewards
+        .filter((r) => !operation.upgrades.includes(r.id))
+        .forEach((r) =>
+          choice(
+            r.title,
+            r.text,
+            () => {
+              if (
+                !MechOperation.salvage(
+                  operation,
+                  r.id,
+                  battle.fighters[0].mech.hp,
+                )
+              )
+                return;
+              saveOperation();
+              $("operation-dialog").close();
+              reset();
+            },
+            r.id,
+          ),
+        );
+    } else if (phase === "decision") {
+      $("operation-title").textContent = t("城门已打开");
+      $("operation-copy").textContent = t(
+        "最后的供能只够维持一个系统。把能源交给撤离列车，或向荒原广播失落的档案。",
+      );
+      for (const ending of ["people", "archive"])
+        choice(
+          ending === "people" ? "点亮撤离列车" : "广播旧城档案",
+          "",
+          () => {
+            if (!MechOperation.finish(operation, ending)) return;
+            if (!endings.includes(ending)) endings.push(ending);
+            saveOperation();
+            operationUI();
+            operationDialog();
+          },
+          ending,
+        );
+    } else {
+      const endingTitles = {
+        people: "结局 / 载着黎明",
+        archive: "结局 / 不再遗忘",
+      };
+      const endingTexts = {
+        people: "最后一班列车驶出铁幕。城市沉入寂静，但幸存者记得你的呼号。",
+        archive:
+          "旧城的名字传遍荒原。列车停在站台，幸存者带着地图踏上漫长的归途。",
+      };
+      if (phase === "complete") {
+        $("operation-title").textContent = t(endingTitles[operation.ending]);
+        $("operation-copy").textContent = t(endingTexts[operation.ending]);
+      }
+      for (const ending of endings) {
+        const entry = document.createElement("p");
+        entry.textContent =
+          t(endingTitles[ending]) + " — " + t(endingTexts[ending]);
+        options.append(entry);
+      }
+      if (operation && phase !== "complete")
+        choice(
+          "继续远征",
+          MechOperation.missions[operation.stage].title,
+          () => {
+            $("operation-dialog").close();
+            $("mode").value = "operation";
+            selectFrame(operation.player);
+          },
+        );
+      if (!operation || operation.phase === "complete")
+        choice("开始远征", "三道防线，一次黎明。", () => {
+          $("operation-dialog").close();
+          newOperation();
+          $("mode").value = "operation";
+          reset();
+        });
+    }
+    $("storage-note").textContent = storageAvailable
+      ? ""
+      : t("存储不可用：本次进度仅在当前页面保留。");
+    if (!$("operation-dialog").open) $("operation-dialog").showModal();
+  }
   function save() {
     try {
       localStorage.setItem("iron-veil-v2", JSON.stringify(preferences));
@@ -106,16 +298,33 @@
   function updateBattleTip() {
     $("battle-tip").replaceChildren();
     if (battle.mode === "training") {
-      $("battle-tip").textContent = t("训练场：敌人静止，终结技快速充能。");
+      $("battle-tip").textContent =
+        t("靶机行为") +
+        " · " +
+        t(
+          { idle: "静止", guard: "持续防御", attack: "近战练习" }[
+            battle.trainingBehavior
+          ],
+        ) +
+        " / " +
+        controls.label("melee") +
+        " ×3";
       return;
     }
     const kbd = document.createElement("kbd");
     kbd.dataset.action = "ult";
     kbd.textContent = controls.label("ult");
     $("battle-tip").append(
-      document.createTextNode(t("终结技能量充满后，按") + " "),
+      document.createTextNode(
+        controls.label("melee") +
+          " ×3 · " +
+          controls.label("guard") +
+          " " +
+          t("精准格挡") +
+          " · ",
+      ),
       kbd,
-      document.createTextNode(" " + t("释放。")),
+      document.createTextNode(" ULT"),
     );
   }
   function panel(kicker, title, copy, action, hint) {
@@ -130,12 +339,29 @@
     $("overlay").hidden = false;
   }
   function reset() {
+    const active = $("mode").value === "operation";
+    if (active && !operation) newOperation();
+    if (active) {
+      selected = operation.player;
+      $("module").value = operation.module;
+      $("difficulty").value = operation.difficulty;
+      $("enemy").value = MechOperation.missions[operation.stage].enemy;
+      preferences.map = MechOperation.missions[operation.stage].map;
+      $("map").value = preferences.map;
+      updateMap();
+    }
     battle = new MechModel.Battle(
       $("difficulty").value,
       Math.floor(Math.random() * 1e6),
       selected,
       Number($("enemy").value),
       $("mode").value,
+      {
+        module: $("module").value,
+        upgrades: active ? operation.upgrades : [],
+        health: active ? operation.health : null,
+        trainingBehavior: $("training-target").value,
+      },
     );
     particles = [];
     accumulator = 0;
@@ -169,9 +395,31 @@
         : "ENTER 开始 · 每局 90 秒",
     );
     hud();
+    operationUI();
+    if (active) {
+      panel(
+        MechOperation.missions[operation.stage].callsign,
+        MechOperation.missions[operation.stage].title,
+        t(MechOperation.missions[operation.stage].text),
+        operation.phase === "salvage"
+          ? "进行整备"
+          : operation.phase === "decision"
+            ? "作出选择"
+            : operation.phase === "complete"
+              ? "战地记录"
+              : "启动对战",
+        "远征期间锁定机体与核心；失败可重试本章，战间进度自动保存。",
+      );
+      $("mode-label").textContent =
+        " / " + t("远征行动") + " 0" + (operation.stage + 1);
+    }
   }
   function start() {
     if (controls?.blocked()) return;
+    if ($("mode").value === "operation" && operation?.phase !== "briefing") {
+      operationDialog();
+      return;
+    }
     sound.unlock();
     if (matchMedia("(pointer: coarse)").matches || innerWidth < 850)
       controls.focus(true);
@@ -244,6 +492,13 @@
         "ready",
         f.charge >= 100,
       );
+      $("impact" + i).style.width = (f.stagger > 0 ? 100 : f.impact) + "%";
+      $("impact" + i).parentElement.setAttribute(
+        "aria-valuenow",
+        String(Math.round(f.stagger > 0 ? 100 : f.impact)),
+      );
+      $("impact-label" + i).textContent = t(f.stagger > 0 ? "破绽" : "失衡");
+      $("pilot" + i).classList.toggle("exposed", f.stagger > 0);
     });
     $("timer").textContent =
       battle.mode === "training"
@@ -271,7 +526,9 @@
       (big ? 90 : e.type === "hit" ? 28 : 12) *
       (preferences.quality === "low" ? 0.35 : 1);
     for (let i = 0; i < count; i++) {
-      const angle = Math.random() * Math.PI * 2,
+      const angle = e.direction
+          ? (e.direction > 0 ? 0 : Math.PI) + (Math.random() - 0.5) * 2.1
+          : Math.random() * Math.PI * 2,
         speed = (big ? 210 : 110) * (Math.random() + 0.2);
       particles.push({
         x: e.x,
@@ -281,6 +538,30 @@
         life: 0.25 + Math.random() * (big ? 0.85 : 0.45),
         size: 1 + Math.floor(Math.random() * 2),
         color: Math.random() > 0.35 ? col : "#fff0ce",
+      });
+    }
+    if (["hit", "parry", "stagger", "block"].includes(e.type)) {
+      particles.push({
+        x: e.x,
+        y: e.y,
+        vx: 0,
+        vy: 0,
+        life: 0.19,
+        duration: 0.19,
+        flash: true,
+        direction: e.direction || 1,
+        color: e.type === "parry" ? "#c8f3e4" : "#fff0ce",
+      });
+      particles.push({
+        x: e.x,
+        y: e.y,
+        vx: 0,
+        vy: 0,
+        life: 0.24,
+        duration: 0.24,
+        radius: e.type === "stagger" ? 65 : 34,
+        ring: true,
+        color: col,
       });
     }
     if (e.damage)
@@ -313,6 +594,12 @@
         $("combat-note").textContent = t("护盾过载");
         noteTime = 0.8;
       }
+      if (["parry", "stagger", "evade"].includes(e.type)) {
+        $("combat-note").textContent = t(
+          { parry: "精准格挡", stagger: "破绽", evade: "推进闪避" }[e.type],
+        );
+        noteTime = 0.7;
+      }
       if (e.type === "ultimate") {
         $("combat-note").textContent = e.name;
         noteTime = 1.3;
@@ -329,10 +616,25 @@
               ? "MISSION COMPLETE"
               : "SYSTEM OFFLINE",
           draw ? "势均力敌" : win ? "战斗胜利" : "机甲损毁",
-          `${battle.fighters[0].mech.name} · ${t("造成")} ${Math.round(battle.damage[0])} ${t("伤害 / 命中")} ${battle.hits[0]} ${t("次")}`,
+          `${battle.fighters[0].mech.name} · ${t("造成")} ${Math.round(battle.damage[0])} · ${t("命中")} ${battle.hits[0]} · ${t("格挡")} ${battle.parries[0]} · ${t("击破")} ${battle.staggers[0]} · ${t("连段")} ${battle.maxCombo[0]}`,
           "再战一局",
           `${t("本次战绩")} ${wins} ${t("胜")} / ${losses} ${t("负")} · ${controls.label("start")}`,
         );
+        if (battle.mode === "operation") {
+          if (win) {
+            MechOperation.victory(operation, battle.fighters[0].hp);
+            saveOperation();
+          }
+          $("start").textContent =
+            t(
+              win
+                ? operation.phase === "decision"
+                  ? "作出选择"
+                  : "进行整备"
+                : "重试本章",
+            ) + " ↗";
+          operationUI();
+        }
         $("status").textContent = t(
           draw ? "战斗平局" : win ? "任务完成" : "战斗结束",
         );
@@ -401,6 +703,16 @@
     MechArt.portrait(card.querySelector("canvas"), m);
   });
   $("enemy").value = "1";
+  $("operation-launch").addEventListener("click", () => {
+    if (!operation || operation.phase === "complete") newOperation();
+    $("mode").value = "operation";
+    selectFrame(operation.player);
+    $("machine").scrollIntoView({
+      behavior: reduceMotion ? "instant" : "smooth",
+      block: "start",
+    });
+  });
+  $("journal-open").addEventListener("click", operationDialog);
   controls = new MechControls({
     command: (action) => {
       if (action === "start") start();
@@ -450,10 +762,7 @@
       new ResizeObserver(() => {
         const box = $("game").getBoundingClientRect();
         if (!box.width || !box.height) return;
-        const height = Math.max(
-          1,
-          Math.round((960 * box.height) / box.width),
-        );
+        const height = Math.max(1, Math.round((960 * box.height) / box.width));
         if (height === this.viewportHeight) return;
         this.viewportHeight = height;
         this.scale.resize(960, height);
@@ -472,12 +781,12 @@
       controls.poll();
       const dt = Math.min(delta / 1000, 0.05);
       if (battle.state !== "paused") {
-        visualTime += dt;
+        visualTime += battle.hitstop > 0 ? 0 : dt;
         particles = particles.filter((p) => {
           p.life -= dt;
           p.x += p.vx * dt;
           p.y += p.vy * dt;
-          if (!p.text) p.vy += 200 * dt;
+          if (!p.text && !p.ring && !p.flash) p.vy += 200 * dt;
           return p.life > 0;
         });
       }
@@ -513,6 +822,7 @@
         this.bg,
         preferences.quality,
         this.viewportHeight,
+        preferences.map,
       );
       this.texture.refresh();
       hudClock += dt;
@@ -560,8 +870,13 @@
     reset();
     $("restart").blur();
   });
-  for (const id of ["enemy", "difficulty", "mode"])
-    $(id).addEventListener("change", reset);
+  for (const id of ["enemy", "difficulty", "mode", "module", "training-target"])
+    $(id).addEventListener("change", () => {
+      if (id === "mode" && $("mode").value === "operation" && operation)
+        selectFrame(operation.player);
+      else reset();
+      $(id).blur();
+    });
   $("sound").addEventListener("click", () => {
     sound.unlock();
     preferences.sound = !!sound.context && !preferences.sound;
@@ -618,7 +933,11 @@
           mode: battle.mode,
           time: battle.time,
           particles: particles.length,
-          fields: battle.fields.map((z) => ({ kind: z.kind, age: z.age })),
+          fields: battle.fields.map((z) => ({
+            kind: z.kind,
+            age: z.age,
+            x: z.x,
+          })),
           fighters: battle.fighters.map((f) => ({
             key: f.mech.key,
             x: f.x,
@@ -629,10 +948,24 @@
             guard: f.guard,
             crouch: f.crouch,
             slow: f.slow,
+            impact: f.impact,
+            stagger: f.stagger,
+            combo: f.combo,
+            attackPhase: f.attackPhase,
+            parryWindow: f.parryWindow,
+            hpMax: f.mech.hp,
           })),
           preferences: { ...preferences },
           controls: controls.snapshot(),
           winner: battle.winner,
+          version: "5.0.0",
+          operation: operation ? JSON.parse(JSON.stringify(operation)) : null,
+          endings: [...endings],
+          combat: {
+            parries: [...battle.parries],
+            staggers: [...battle.staggers],
+            maxCombo: [...battle.maxCombo],
+          },
         }),
       }),
       writable: false,

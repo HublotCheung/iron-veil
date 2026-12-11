@@ -216,7 +216,14 @@
       ],
       p.dark,
     );
-    const a = f.melee ? 18 : 0;
+    const a =
+      f.attackPhase === "windup"
+        ? -12
+        : f.attackPhase === "active"
+          ? 32
+          : f.attackPhase === "recovery"
+            ? 12
+            : 0;
     cWeapon();
     function cWeapon() {
       ln(ink, 35, -45, 49 + a, -72, 6);
@@ -546,7 +553,14 @@
     piston(18, -85, 31, -62);
     joint(32, -61);
     ln(chrome, 32, -61, 45, -65, 4);
-    const lean = f.melee ? 25 : 0;
+    const lean =
+      f.attackPhase === "windup"
+        ? -15
+        : f.attackPhase === "active"
+          ? 43
+          : f.attackPhase === "recovery"
+            ? 17
+            : 0;
     ln(ink, 36, -13, 59 + lean, -155, 6);
     ln(chrome, 37, -14, 60 + lean, -155, 2);
     poly(p.light, [
@@ -645,7 +659,13 @@
     joint(-45, -31, 7);
     r(ink, -59, -30, 26, 10);
     // Asymmetric salvaged blast door shield, larger than the torso.
-    const a = f.guard ? 7 : 0;
+    const a = f.guard
+      ? 7
+      : f.attackPhase === "windup"
+        ? -6
+        : f.attackPhase === "active"
+          ? 24
+          : 0;
     plate(
       [
         [21 + a, -110],
@@ -686,6 +706,18 @@
     c.save();
     c.translate(Math.round(f.x), Math.round(f.y));
     c.scale(f.facing * scale, scale);
+    const attack = f.attackPhase || "idle";
+    const heavy = ["hound", "boreal"].includes(f.mech.key);
+    if (attack === "windup") c.rotate(heavy ? -0.025 : -0.075);
+    else if (attack === "active") {
+      c.translate(heavy ? 3 : 9, 0);
+      c.rotate(heavy ? 0.02 : 0.09);
+    } else if (f.dash > 0 && !heavy)
+      c.rotate(0.12 * Math.sign(f.dashDir * f.facing));
+    if (f.stagger > 0) {
+      c.translate(-5, 0);
+      c.rotate(-0.09);
+    }
     if (f.crouch) c.scale(1.08, 0.48);
     c.translate(
       0,
@@ -705,14 +737,38 @@
         [-31, -24],
       ]);
     }
-    if (f.melee > 0) {
-      c.strokeStyle = f.mech.light;
-      c.lineWidth = 3;
-      c.globalAlpha = 0.8;
-      c.beginPath();
-      c.arc(9, -57, f.mech.range * 0.8, -1.2, 1);
-      c.stroke();
+    if (attack === "active") {
+      const reverse = f.combo === 2 ? -1 : 1;
+      for (let trail = 0; trail < 3; trail++) {
+        c.strokeStyle = trail === 0 ? f.mech.light : f.mech.color;
+        c.lineWidth = trail === 0 ? (f.combo === 3 ? 5 : 3) : 1;
+        c.globalAlpha = 0.9 - trail * 0.25;
+        c.beginPath();
+        c.ellipse(
+          9,
+          -57,
+          f.mech.range * (0.85 - trail * 0.08),
+          60 - trail * 4,
+          reverse * -0.25,
+          -1.4,
+          1.15,
+        );
+        c.stroke();
+      }
       c.globalAlpha = 1;
+    } else if (attack === "windup") {
+      // A silhouette cue plus a shape cue; readability does not depend on hue.
+      d.poly("#fff0c5", [
+        [0, -160],
+        [5, -151],
+        [0, -142],
+        [-5, -151],
+      ]);
+      d.r("#4b332d", -1, -154, 2, 7);
+    }
+    if (f.riposte > 0) {
+      d.ln(f.mech.light, 26, -85, 40, -99, 2);
+      d.ln(f.mech.light, 40, -99, 42, -110, 2);
     }
     if (f.guard) {
       c.strokeStyle = f.mech.color;
@@ -720,6 +776,11 @@
       c.beginPath();
       c.ellipse(51, -63, 20, 58, 0, -1.4, 1.4);
       c.stroke();
+      if (f.parryWindow > 0) {
+        c.strokeStyle = "#fff1c6";
+        c.lineWidth = 3;
+        c.strokeRect(43, -110, 8, 91);
+      }
     }
     if (f.flash > 0) {
       c.globalAlpha = 0.5;
@@ -730,27 +791,34 @@
       c.globalAlpha = 0.55;
       d.r("#241c17", -58, -138, 119, 138);
     }
+    if (f.hp > 0 && f.hp / f.mech.hp < 0.35) {
+      for (let i = 0; i < 3; i++) {
+        const rise = (time * 24 + i * 13) % 42;
+        d.r("#272b2b", -10 + i * 9, -93 - rise, 4 + i, 4 + i);
+        d.r("#f0bd7a", -4 + i * 7, -86 - ((time * 33 + i * 11) % 19), 1, 2);
+      }
+    }
     c.restore();
   }
   function background(c, theme = "dunes") {
     const palettes = {
         dunes: [
-          "#867259",
-          "#d6ba83",
-          "#edcf96",
-          "#a38962",
-          "#77624b",
-          "#4e4940",
+          "#36494c",
+          "#a8a383",
+          "#e8c991",
+          "#818674",
+          "#52625b",
+          "#303e3c",
         ],
         rust: [
-          "#68483d",
-          "#b67751",
-          "#d89e6d",
-          "#8c5941",
-          "#684637",
-          "#403732",
+          "#372f3b",
+          "#98654f",
+          "#dea373",
+          "#796252",
+          "#584d46",
+          "#302f32",
         ],
-        ash: ["#6c7070", "#b5b8ab", "#ddd9c3", "#8a8d83", "#606861", "#3a413c"],
+        ash: ["#2e424b", "#8a9e97", "#c8d1b7", "#6f857e", "#455f5b", "#293d3d"],
       },
       p = palettes[theme] || palettes.dunes,
       d = painter(c, { mid: p[4], light: p[2], color: p[1] }),
@@ -765,6 +833,15 @@
     c.beginPath();
     c.arc(725, 84, 36, 0, 7);
     c.fill();
+    // Broken cloud bands: native pixels, coherent rim light and atmospheric depth.
+    c.globalAlpha = 0.22;
+    for (let i = 0; i < 34; i++) {
+      const x = (i * 137) % 960,
+        y = 23 + ((i * 29) % 130);
+      r(i % 3 ? p[2] : p[0], x, y, 22 + ((i * 17) % 97), 1 + (i % 3));
+      r(p[2], x + 8, y + 4, 14 + (i % 25), 1);
+    }
+    c.globalAlpha = 1;
     // Wind-cut horizon, collapsed motorway and weathered industrial silhouettes.
     for (let layer = 0; layer < 3; layer++) {
       const pts = [[0, 348]];
@@ -901,6 +978,83 @@
       ]);
       r(p[2], 384, 245, 123, 3);
       for (let i = 0; i < 6; i++) r(p[0], 391 + i * 20, 254, 12, 15);
+    }
+    // The relay, furnace and evacuation gate tie the terrain to the operation.
+    c.globalAlpha = 0.8;
+    if (theme === "dunes") {
+      r(p[5], 395, 156, 12, 150);
+      r(p[4], 390, 143, 23, 18);
+      ln(p[3], 401, 114, 401, 151, 3);
+      ln(p[4], 361, 117, 437, 165, 4);
+      ln(p[4], 370, 111, 431, 157, 2);
+      ln(p[3], 364, 116, 395, 106, 2);
+      ln(p[3], 395, 106, 437, 164, 2);
+      for (let y = 169; y < 298; y += 18) {
+        ln(p[3], 395, y, 407, y + 13);
+        r(p[2], 397, y, 2, 3);
+      }
+      r("#ecc37b", 398, 120, 5, 4);
+      poly(p[4], [
+        [368, 305],
+        [388, 271],
+        [419, 273],
+        [442, 307],
+      ]);
+    } else if (theme === "rust") {
+      poly(p[4], [
+        [367, 297],
+        [377, 139],
+        [421, 111],
+        [528, 111],
+        [557, 149],
+        [563, 298],
+      ]);
+      poly(p[5], [
+        [394, 288],
+        [400, 162],
+        [426, 145],
+        [515, 145],
+        [532, 166],
+        [536, 288],
+      ]);
+      r("#a56d46", 418, 168, 90, 106);
+      r("#d39862", 423, 173, 80, 5);
+      for (let x = 426; x < 508; x += 14) {
+        r(p[5], x, 169, 6, 108);
+        r(p[3], x - 1, 169, 1, 108);
+      }
+      for (let y = 185; y < 274; y += 24) r(p[4], 412, y, 101, 5);
+      ln(p[2], 422, 112, 524, 112, 2);
+      r(p[5], 439, 119, 62, 13);
+      for (let x = 444; x < 497; x += 11) r(p[1], x, 123, 6, 5);
+    } else {
+      for (const x of [307, 596]) {
+        poly(p[4], [
+          [x, 309],
+          [x + 10, 124],
+          [x + 42, 101],
+          [x + 70, 127],
+          [x + 66, 309],
+        ]);
+        r(p[5], x + 21, 156, 23, 140);
+        r(p[2], x + 13, 133, 3, 133);
+        for (let y = 161; y < 290; y += 20) r(p[3], x + 23, y, 19, 3);
+        r("#c5c89c", x + 24, 145, 17, 3);
+      }
+      poly(p[4], [
+        [348, 114],
+        [378, 91],
+        [596, 91],
+        [620, 112],
+        [610, 136],
+        [355, 136],
+      ]);
+      r(p[5], 387, 106, 199, 18);
+      for (let x = 400; x < 583; x += 31) r(p[3], x, 110, 18, 6);
+      ln(p[2], 378, 91, 596, 91, 2);
+      ln(p[5], 475, 137, 481, 224, 2);
+      r(p[4], 467, 223, 28, 30);
+      r(p[2], 470, 226, 2, 23);
     }
     c.globalAlpha = 1;
     // Foreground salvage: overturned bogies, pipe bundles and fractured concrete.

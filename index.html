@@ -21,7 +21,7 @@
     <div class="shell">
       <header>
         <a class="brand" href="./index.html"
-          ><span class="brand-mark">Ⅳ</span
+          ><span class="brand-mark">Ⅴ</span
           ><span>IRON VEIL<small>铁 幕 决 斗</small></span></a
         >
         <nav aria-label="主导航">
@@ -40,7 +40,7 @@
       <main>
         <section class="intro">
           <div>
-            <div class="eyebrow"><i></i> WASTELAND CHRONICLES / VOL. 04</div>
+            <div class="eyebrow"><i></i> WASTELAND CHRONICLES / VOL. 05</div>
             <h1>文明已逝，<em>钢铁未熄。</em></h1>
             <p>五种战争遗物，三片末日荒原。驾驶你的机甲，穿越最后一道铁幕。</p>
           </div>
@@ -57,6 +57,22 @@
               <option value="en">English</option>
             </select>
           </div>
+        </section>
+        <section class="operation-strip" aria-label="远征行动">
+          <div class="operation-mark" aria-hidden="true">
+            05<span> / DAWN</span>
+          </div>
+          <div class="operation-heading">
+            <span class="eyebrow">灰烬中的信号</span
+            ><strong>三道防线，一次黎明。</strong>
+          </div>
+          <ol id="operation-route" class="operation-route"></ol>
+          <button id="operation-launch" class="primary">
+            开始远征 <span>↗</span>
+          </button>
+          <button id="journal-open" class="quiet" aria-label="查看战地记录">
+            战地记录
+          </button>
         </section>
         <div class="workspace">
           <section class="machine" id="machine" aria-label="机甲竞技场">
@@ -102,6 +118,18 @@
                   <div><i id="charge0"></i></div>
                   <span id="ult0">I · 20%</span>
                 </div>
+                <div class="impact-line">
+                  <span id="impact-label0">失衡</span>
+                  <div
+                    role="progressbar"
+                    aria-label="玩家失衡"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="0"
+                  >
+                    <i id="impact0"></i>
+                  </div>
+                </div>
               </div>
               <div class="clock">
                 <span>ROUND <b id="round">01</b></span
@@ -133,6 +161,18 @@
                 <div class="charge-line">
                   <div><i id="charge1"></i></div>
                   <span id="ult1">ULT · 20%</span>
+                </div>
+                <div class="impact-line">
+                  <span id="impact-label1">失衡</span>
+                  <div
+                    role="progressbar"
+                    aria-label="对手失衡"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="0"
+                  >
+                    <i id="impact1"></i>
+                  </div>
                 </div>
               </div>
             </div>
@@ -225,6 +265,13 @@
               <p id="ult-description"></p>
             </div>
             <div class="match-settings">
+              <label for="module">核心模块</label
+              ><select id="module">
+                <option value="balanced">标准核心</option>
+                <option value="skirmish">游击核心</option>
+                <option value="siege">攻坚核心</option>
+              </select>
+              <p id="module-info" class="module-info"></p>
               <label for="enemy">对手机甲</label
               ><select id="enemy" aria-label="选择对手机甲"></select
               ><label for="difficulty">电脑等级</label
@@ -236,10 +283,27 @@
               ><select id="mode">
                 <option value="duel">竞技对战 · 90 秒</option>
                 <option value="training">训练场 · 无限终结技充能</option>
+                <option value="operation">远征行动 · 三章节</option>
+              </select>
+              <label for="training-target" class="training-only" hidden
+                >靶机行为</label
+              >
+              <select id="training-target" class="training-only" hidden>
+                <option value="idle">静止</option>
+                <option value="guard">持续防御</option>
+                <option value="attack">近战练习</option>
               </select>
             </div>
           </aside>
         </div>
+        <section class="field-intel" id="field-intel">
+          <div>
+            <span class="eyebrow" id="intel-kicker">任务简报</span>
+            <h3 id="intel-title">读招、格挡、失衡、追击。</h3>
+          </div>
+          <p id="intel-copy">连按或按住斩击可接三段连招；第三段冲击更强。</p>
+          <span id="intel-hint"></span>
+        </section>
         <section id="hangar" class="hangar">
           <div class="section-heading">
             <div>
@@ -259,7 +323,7 @@
       </main>
       <footer>
         <span>IRON VEIL <i>/</i> © 2026 Hublot Cheung</span
-        ><span>原创作品 · 非商业交流学习 · 侵权必究 <b>V4.0</b></span>
+        ><span>原创作品 · 非商业交流学习 · 侵权必究 <b>V5.0</b></span>
       </footer>
     </div>
     <dialog id="manual">
@@ -283,7 +347,25 @@
       <p>
         控制设置可自定义键盘、手柄和触屏按钮。横竖屏布局分别保存，战斗视图自动适应屏幕且不拉伸画面。
       </p>
+      <div class="manual-v5">
+        <h3>读招、格挡、失衡、追击。</h3>
+        <p>连按或按住斩击可接三段连招；第三段冲击更强。</p>
+        <p>防御起手 120 毫秒内精准格挡；成功返还能量并强化下一次近战。</p>
+        <p>冲击积满会失衡 0.8 秒，承受伤害提高 25%。停止受击后冲击逐渐消退。</p>
+        <p>冲刺中段可短暂躲避近战与弹体；无法穿过终结技范围伤害。</p>
+        <p>远征期间锁定机体与核心；失败可重试本章，战间进度自动保存。</p>
+      </div>
       <button class="primary" id="manual-done">了解，准备出击 ↗</button>
+    </dialog>
+    <dialog id="operation-dialog" class="operation-dialog">
+      <form method="dialog">
+        <button class="close" aria-label="关闭设置">×</button>
+      </form>
+      <span class="eyebrow">IRON VEIL / OPERATION DAWN</span>
+      <h2 id="operation-title">战地记录</h2>
+      <p id="operation-copy"></p>
+      <div id="operation-options" class="operation-options"></div>
+      <p id="storage-note" role="status"></p>
     </dialog>
     <dialog id="control-settings">
       <form method="dialog">
@@ -373,10 +455,14 @@
     <script src="src/roster.js"></script>
     <script src="src/i18n.js"></script>
     <script src="src/control-i18n.js"></script>
+    <script src="src/v5-i18n.js"></script>
     <script src="src/input.js"></script>
     <script src="src/controls.js"></script>
+    <script src="src/combat.js"></script>
+    <script src="src/operation.js"></script>
     <script src="src/model.js"></script>
     <script src="src/chassis.js"></script>
+    <script src="src/impact-frames.js"></script>
     <script src="src/art.js"></script>
     <script src="src/audio.js"></script>
     <script src="src/main.js"></script>

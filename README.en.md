@@ -5,7 +5,9 @@
 
 [简体中文](README.md) · [English design](docs/DESIGN.en.md) · [中文设计](docs/DESIGN.md) · [Validation](docs/VALIDATION.md)
 
-An original pixel mech arena by Hublot Cheung. V4 adds **remappable keyboard and gamepad inputs, a touch joystick and a mobile layout editor**. Five independent chassis, three wasteland environments and full **English, Simplified Chinese and Traditional Chinese** interfaces remain available.
+An original pixel mech arena by Hublot Cheung. **V5: A Signal in the Ash** adds three-hit chains, perfect guard, impact stagger, core loadouts and a three-chapter story operation, with renewed combat feedback, wasteland art and field-terminal UI. Remappable keyboard/gamepad input, touch layouts and full **English, Simplified Chinese and Traditional Chinese** remain available.
+
+[Architecture](docs/ARCHITECTURE.md) · [Design research / 中文](docs/REDESIGN-v5.md) · [V5 release notes](docs/RELEASE-v5.md)
 
 ![English gameplay and all five chassis](docs/gameplay-en.png)
 
@@ -19,7 +21,7 @@ Hosted publicly on GitHub Pages. No company network, download or installation is
 
 Choose a language and battlefield above the arena. Share a language-specific URL with `?lang=en`, `?lang=zh-CN` or `?lang=zh-TW`. Language changes reload the page. Map, chassis, opponent, mode or difficulty changes reset the round.
 
-For offline play, download the [v4.0.0 release](https://github.com/HublotCheung/iron-veil/releases/tag/v4.0.0), extract everything and open `index.html`. No account, installation or connection is required.
+For offline play, download the [v5.0.0 release](https://github.com/HublotCheung/iron-veil/releases/tag/v5.0.0), extract everything and open `index.html`. No account, installation or connection is required.
 
 ```bash
 git clone https://github.com/HublotCheung/iron-veil.git
@@ -31,11 +33,18 @@ Visit <http://127.0.0.1:8765>. The development server and tests need Node.js 20+
 
 ## Combat
 
+**Choose a frame and core, then select Begin operation.** Cross three defensive lines, choose recovery upgrades between battles and decide between the evacuation train and the lost city archive. Chapter boundaries save in this browser; losing lets you retry the current chapter with its starting health.
+
+- Tap or hold melee for a three-hit chain. The finisher has more damage and impact, but longer recovery.
+- Guard within 120 ms of a hit to deflect, recover EN and briefly empower your next melee hit.
+- Filling impact exposes a fighter for 0.8 seconds with 25% extra damage taken. Recovery protection prevents immediate stagger chains.
+- Standard, Skirmish and Siege cores trade health, mobility, energy recovery and impact.
+
 Fight the CPU on three difficulty levels. Destroy your opponent within 90 seconds. At timeout, the higher remaining health **percentage** wins; equal values draw. Mechs automatically face their opponent.
 
-Firing costs 12 EN; dashing costs 22 EN and grants no invincibility. Frontal guarding reduces damage by 80%, drains energy and breaks at zero. Ultimate charge starts at 20% and builds with time and combat. Press I at 100%.
+Firing costs 12 EN; boosting costs 22 EN. The middle of a boost briefly evades ordinary melee and projectiles, not ultimate fields. Frontal guarding reduces damage by 80%, drains energy and breaks at zero. Ultimate charge starts at 20% and builds with time and combat. Press I at 100%.
 
-Training has no timer, a stationary target, health restoration at zero and rapid player ultimate recharge.
+Training has no timer, selectable idle/guard/sparring targets, health restoration at zero and rapid player ultimate recharge.
 
 | Chassis | Independent silhouette | HP | Strike / shot | Ultimate |
 |---|---|---:|---:|---|
@@ -45,7 +54,7 @@ Training has no timer, a stationary target, health restoration at zero and rapid
 | Seraph | Avian skeleton, six hinged feathers, extended lance | 105 | 11 / 12 | Orbital beam, 0.9-second warning, 42 damage |
 | Boreal | Squat armor, asymmetric blast-door shield, cryo reactor | 130 | 17 / 8 | Radius-230 frost pulse, 28 damage, freeze and slow |
 
-Damage values are before guarding. Position and timing determine whether attacks connect. This is a learning demo with provisional balance.
+Values are for the standard core and first strike, before guard/exposure modifiers. Position and timing determine whether attacks connect. The timer measures active simulation time, excluding brief hitstop. This is a learning demo with provisional balance.
 
 | Action | Input |
 |---|---|
@@ -80,19 +89,21 @@ Audio is initially off. Settings persist locally and include volume, particle de
 
 ## World and implementation
 
-- **Dune Wreckage:** sand, olive and sun-bleached metal; collapsed motorway and buried transport hull.
-- **Rust Graveyard:** oxidized red and scorched brown; cranes, chimneys and ruined containers.
-- **Ash Expanse:** bone white and gray green; hollow towers, dead trees and an abandoned train.
+- **Dune Wreckage:** cool teal sky and weathered gold; relay antenna, collapsed motorway and buried transport hull.
+- **Rust Graveyard:** oxidized red and scorched brown; furnace grilles, cranes and chimneys.
+- **Ash Expanse:** bone white and gray green; evacuation gate, hollow towers and an abandoned train.
 
 Maps are visual themes with identical gameplay geometry. Original 960 × 420 procedural pixel art uses separate chassis functions, clipped armor wear, pistons, vents, rivets and independent silhouettes. Portraits share the in-game renderer. Effects include sword trails, strike-zone rings, gravity orbits, an orbital beam and expanding ice. No external image/audio assets or Dead Cells assets are included.
 
-`src/model.js` runs deterministic combat at 60 Hz on a 960 × 420 logical field. `src/chassis.js` draws chassis and maps; `src/art.js` composes effects and the adaptive viewport; `src/i18n.js` and `src/control-i18n.js` own translations. `src/input.js` handles mappings, deadzones and layout validation; `src/controls.js` connects devices and editors; `src/main.js` connects the UI and Phaser. Phaser 3.90.0 is bundled locally under MIT. Backgrounds are cached; particles cap at 850 or 180; HUD updates at 20 Hz. Classic script tags preserve offline `file://` support.
+`src/model.js` runs deterministic 60 Hz combat; `src/combat.js` owns action profiles and loadouts; `src/operation.js` owns chapter, reward and ending transitions. Rendering, input, translations and Web Audio stay separate. Aseprite MCP authored the six-frame impact source in `assets/fx/`; `src/impact-frames.js` supplies cached pixel data without image downloads. Phaser 3.90.0 is bundled locally under MIT. Backgrounds are cached; particles cap at 850 or 180; HUD updates at 20 Hz. Classic script tags preserve offline `file://` support. See [architecture](docs/ARCHITECTURE.md).
 
 ## Screenshots and checks
 
 [English](docs/gameplay-en.png) · [Simplified Chinese](docs/gameplay-zh-CN.png) · [Controls](docs/controls-en.png) · [Portrait](docs/mobile-preview.png) · [Landscape](docs/mobile-landscape-en.png) · [Dunes](docs/map-dunes.png) · [Rust](docs/map-rust.png) · [Ash](docs/map-ash.png) · [Ultimate](docs/ultimate-preview.png)
 
-Screenshots are English first and include only English and Simplified Chinese; the game still supports Traditional Chinese. Run `npm test` for 35 combat and input checks, including all 25 chassis matchups. Browser checks cover locales, text leakage, maps, multitouch joystick, layout editing, five screen sizes, three simulated controller families and offline play. See [validation](docs/VALIDATION.md). `scripts/qa-browser.cjs` is an optional Playwright harness; runtime gameplay has no added dependency.
+[Operation](docs/operation-en.png) · [Recovery](docs/recovery-1-en.png) · [Ending](docs/ending-en.png)
+
+Screenshots are English first and include only English and Simplified Chinese; the game still supports Traditional Chinese. `npm test` runs 51 checks, including 25 matchups, combo timing, parry, stagger, trade fairness, loadouts and operation saves. Browser checks cover the existing controls and offline entrypoint; `scripts/qa-v5.cjs` wins all three operation chapters using keyboard input and verifies recovery, reload-resume and an ending. See [validation](docs/VALIDATION.md). Playwright is optional; runtime gameplay has no added dependency.
 
 The current GitHub authorization lacks workflow scope. The optional CI template is in `docs/ci-template.yml`; remote CI is not enabled.
 

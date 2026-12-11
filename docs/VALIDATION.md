@@ -1,11 +1,11 @@
 <!-- IRON VEIL · © 2026 Hublot Cheung · 非商业交流学习 · 侵权必究 -->
-# V4 Validation / 验证记录
+# V5 Validation / 验证记录
 
-2026-12-09 · macOS · headless desktop Chrome driven by Playwright. Mobile uses viewport/Pointer Events emulation; controllers use simulated Gamepad API objects.
+2026-12-11 · macOS · headless desktop Chrome driven by Playwright. Mobile uses viewport/Pointer Events emulation; controllers use simulated Gamepad API objects.
 
 ## Logic / 逻辑
 
-`npm test`: **35 checks** (26 combat + 9 input), including all 25 chassis matchups, five ultimates, blocking, projectile sweep, crouch hitbox/low shots, jump/landing, movement, energy, timeout and training. Input checks cover defaults, conflict swaps, deadzones, controller labels, invalid storage, touch placement and orientation layouts.
+`npm test`: **51 checks** (26 original combat + 9 input + 16 V5), including all 25 chassis matchups, five ultimates, blocking, projectile sweep, crouch hitbox/low shots, jump/landing, movement, energy, timeout and training. Input checks cover defaults, conflict swaps, deadzones, controller labels, invalid storage, touch placement and orientation layouts. V5 checks cover loadout tradeoffs, combo phases, buffering, guard timing, impact/stagger, evasion, simultaneous melee contacts, deterministic replay, operation progression, rewards, both endings and invalid saves.
 
 ## Browser / 浏览器
 
@@ -27,9 +27,17 @@ Reproducible harness: `scripts/qa-browser.cjs`. Install Playwright separately; e
 
 Keyboard and gamepad logic tests run independently of the browser. The browser harness uses read-only `IRON_VEIL.snapshot()` diagnostics, ordinary UI interactions and synthetic device input; no combat-state injection.
 
+## V5 expedition / 远征
+
+`scripts/qa-v5.cjs` uses visible buttons and keyboard input to win all three chapters with Boreal + Siege on Easy. It verifies locked loadouts, both recovery screens, chapter-boundary reload/resume, the evacuation ending and the journal in all three languages. It also checks active training targets, pause, module HP differences and 390×844 / 844×390 / 768×1024 / 320×640 layouts. This is an automated QA pilot route, not exhaustive balance testing of every chassis/core/difficulty. The archive ending is covered by the pure model test; it has not been played through in this browser route.
+
+`scripts/qa-public.cjs` checks V5 runtime identity, all 15 bundled scripts, starting training, crouch, ultimate activation and 48 remapping slots. Run against the public URL after deployment or an extracted `file://` archive; the archive check also rejects any HTTP requests.
+
+截图由实际浏览器运行生成，包含远征简报、战斗、两次整备、结局与移动端视图。逻辑验证与模拟设备检查不能代替真机手感评价。
+
 ## Delivery / 交付
 
-English screenshots precede Simplified Chinese screenshots. Traditional Chinese remains available in the game; no Traditional Chinese screenshot is shipped in the V4 tree/archive. Visible canvas/portrait attribution and PNG copyright metadata are included. `scripts/package.py` verifies attribution in every project file and ZIP integrity.
+English screenshots precede Simplified Chinese screenshots. Traditional Chinese remains available in the game; no Traditional Chinese screenshot is shipped in the V5 tree/archive. Visible canvas/portrait attribution and PNG copyright metadata are included. `scripts/package.py` verifies attribution in every project file and ZIP integrity.
 
 Public entry: **https://hublotcheung.github.io/iron-veil/**. Pages deployment and anonymous public-browser checks are performed after publishing.
 

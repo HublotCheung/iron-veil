@@ -1,6 +1,17 @@
 <!-- IRON VEIL · © 2026 Hublot Cheung · 非商业交流学习 · 侵权必究 -->
 # 更新记录
 
+## 5.0.0 — 2026-12-11
+
+- 三段连招、输入缓冲、精准格挡、冲击失衡与冲刺闪避；五机体动作和弹速差异化，同时命中的近战公平结算。
+- 三种核心配置、三章剧情远征、战间整备、章节存档与双结局；训练靶机支持静止／防御／进攻。
+- 重做动作反馈、废土地标、战地终端 UI 和金属合成音效；新增可编辑 Aseprite 六帧火花素材与导出管线。
+- 拆分战斗配置与远征状态机，补齐宏观架构和微观设计文档、官方同类作品参考。
+- 保留三语言与全部自定义操作；更新英文优先的英文／简中截图及离线包。
+- 51 项逻辑检查及浏览器回归；键盘输入完成三章远征、整备与刷新续玩验证。
+
+English: Three-hit chains, perfect guard, impact stagger, three loadout cores and a three-chapter operation with recovery, saves and two endings. Renewed art, audio, UI, Aseprite asset pipeline, modular architecture and bilingual documentation. See [V5 release notes](docs/RELEASE-v5.md).
+
 ## 4.0.0 — 2026-12-09
 
 - PC：WASD／方向键移动、跳跃和下蹲；J/K/L/U/I/O 战斗与暂停；所有动作可重新绑定。

@@ -1,6 +1,25 @@
 /* IRON VEIL · Original procedural pixel artwork © 2026 Hublot Cheung · 非商业交流学习 · 侵权必究 */
 (function (root) {
   "use strict";
+  let impactCache;
+  function impactFrame(age) {
+    if (!impactCache)
+      impactCache = (root.MechImpactFrames || []).map((frame) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 48;
+        const ctx = canvas.getContext("2d");
+        for (const [x, y, color] of frame.pixels) {
+          ctx.fillStyle = color;
+          ctx.fillRect(x, y, 1, 1);
+        }
+        return { canvas, duration: frame.duration };
+      });
+    for (const frame of impactCache) {
+      age -= frame.duration;
+      if (age <= 0) return frame.canvas;
+    }
+    return null;
+  }
   function rect(c, col, x, y, w, h, a = 1) {
     c.save();
     c.globalAlpha *= a;
@@ -138,7 +157,16 @@
       }
     }
   }
-  function render(c, b, time, particles, bg, quality = "high", height = 420) {
+  function render(
+    c,
+    b,
+    time,
+    particles,
+    bg,
+    quality = "high",
+    height = 420,
+    theme = "dunes",
+  ) {
     c.clearRect(0, 0, 960, height);
     const adaptive = height > 500;
     const span = Math.abs(b.fighters[0].x - b.fighters[1].x);
@@ -181,7 +209,26 @@
     for (let i = 0; i < (quality === "low" ? 20 : 70); i++) {
       const x = (i * 131 + time * (19 + (i % 17))) % 960,
         y = (i * 47 + time * 3) % 348;
-      line(c, "#ecdbb4", x, y, x + 3 + (i % 5), y, 1, 0.22);
+      const ash = theme === "ash",
+        rust = theme === "rust";
+      line(
+        c,
+        rust ? "#f5a674" : ash ? "#e6e6ce" : "#ecdbb4",
+        x,
+        y,
+        x + (ash ? 1 : 3 + (i % 5)),
+        y + (ash ? 3 : 0),
+        1,
+        rust ? 0.35 : 0.22,
+      );
+    }
+    // Foreground instruments give each map a human scale without blocking attacks.
+    for (const x of [64, 896]) {
+      rect(c, "#272f2d", x - 7, 316, 14, 32);
+      rect(c, "#828a73", x - 5, 318, 10, 3);
+      rect(c, "#cfbc86", x - 3, 325, 6, 2, 0.7 + Math.sin(time * 2 + x) * 0.2);
+      line(c, "#303834", x, 316, x - 4, 288, 2);
+      rect(c, "#ecba75", x - 6, 287, 4, 2);
     }
     b.fighters.forEach((f) => {
       c.save();
@@ -193,12 +240,62 @@
       c.restore();
     });
     fields(c, b, time);
-    b.fighters.forEach((f) => MechChassis.draw(c, f, time));
+    b.fighters.forEach((f) => {
+      if (f.dash > 0) {
+        for (let i = 3; i > 0; i--) {
+          c.save();
+          c.globalAlpha = 0.08 + (3 - i) * 0.035;
+          MechChassis.draw(
+            c,
+            { ...f, x: f.x - f.dashDir * i * 21, flash: 0 },
+            time,
+          );
+          c.restore();
+        }
+      }
+      MechChassis.draw(c, f, time);
+      if (f.impact > 12 || f.stagger > 0) {
+        const y = f.y - (f.crouch ? 95 : 176);
+        rect(c, "#202727", f.x - 22, y, 44, 4, 0.9);
+        rect(
+          c,
+          f.stagger > 0 ? "#ffe0a2" : "#d09b68",
+          f.x - 22,
+          y,
+          44 * (f.stagger > 0 ? 1 : f.impact / 100),
+          3,
+        );
+        if (f.stagger > 0) {
+          line(c, "#ffe0a2", f.x - 17, y - 8, f.x - 6, y - 3, 2);
+          line(c, "#ffe0a2", f.x + 17, y - 8, f.x + 6, y - 3, 2);
+        }
+      }
+    });
     for (const p of b.projectiles) {
       const col = b.fighters[p.owner].mech;
       rect(c, col.color, p.x - Math.sign(p.vx) * 24, p.y - 2, 25, 4, 0.6);
       rect(c, col.light, p.x - 6, p.y - 2, 12, 4);
       glow(c, p.x, p.y, 22, col.color, 0.35);
+      if (p.style === "orb") {
+        ring(c, p.x, p.y, 7, col.light, 1);
+        ring(c, p.x, p.y, 11, col.color, 1, 0.5);
+      } else if (p.style === "shell") {
+        rect(c, col.mid, p.x - 8, p.y - 4, 13, 8);
+        rect(c, col.light, p.x + Math.sign(p.vx) * 6, p.y - 3, 3, 6);
+      } else if (p.style === "lance") {
+        line(
+          c,
+          col.light,
+          p.x - Math.sign(p.vx) * 44,
+          p.y,
+          p.x + Math.sign(p.vx) * 12,
+          p.y,
+          2,
+        );
+      } else if (p.style === "frost") {
+        line(c, col.light, p.x - 4, p.y - 5, p.x + 4, p.y + 5, 2);
+        line(c, col.light, p.x - 4, p.y + 5, p.x + 4, p.y - 5, 2);
+      }
     }
     for (const p of particles) {
       const alpha = Math.min(1, p.life * 2.6);
@@ -211,6 +308,23 @@
         c.strokeText(p.text, p.x, p.y);
         c.fillStyle = p.color;
         c.fillText(p.text, p.x, p.y);
+        c.restore();
+      } else if (p.ring) {
+        ring(
+          c,
+          p.x,
+          p.y,
+          (1 - p.life / p.duration) * p.radius,
+          p.color,
+          2,
+          alpha,
+        );
+      } else if (p.flash) {
+        c.save();
+        c.translate(p.x, p.y);
+        c.scale(p.direction || 1, 1);
+        const frame = impactFrame(p.duration - p.life);
+        if (frame) c.drawImage(frame, -40, -48, 96, 96);
         c.restore();
       } else {
         line(

@@ -4,6 +4,7 @@
   const roster =
     root.MechRoster ||
     (typeof require === "function" ? require("./roster.js") : []);
+  const combat = root.MechCombat || require("./combat.js");
   const FLOOR = 348,
     MIN_X = 42,
     MAX_X = 918;
@@ -38,6 +39,21 @@
       lastJump: false,
       lastDash: false,
       lastUlt: false,
+      lastMelee: false,
+      lastGuard: false,
+      meleeBuffer: 0,
+      combo: 0,
+      comboWindow: 0,
+      attackAge: 0,
+      attackPhase: "idle",
+      guardAge: 1,
+      parryCooldown: 0,
+      parryWindow: 0,
+      impact: 0,
+      impactDelay: 0,
+      stagger: 0,
+      staggerGrace: 0,
+      riposte: 0,
     };
   }
   class Battle {
@@ -47,11 +63,21 @@
       player = 0,
       enemy = 1,
       mode = "duel",
+      options = {},
     ) {
       this.mode = mode;
       this.fighters = [
-        fighter(0, 245, roster[player] || roster[0], mode === "training"),
-        fighter(1, 715, roster[enemy] || roster[1], false),
+        fighter(
+          0,
+          245,
+          combat.equip(
+            roster[player] || roster[0],
+            options.module,
+            options.upgrades,
+          ),
+          mode === "training",
+        ),
+        fighter(1, 715, combat.equip(roster[enemy] || roster[1]), false),
       ];
       this.time = 90;
       this.elapsed = 0;
@@ -66,6 +92,17 @@
       this.aiIntent = {};
       this.hits = [0, 0];
       this.damage = [0, 0];
+      this.parries = [0, 0];
+      this.staggers = [0, 0];
+      this.maxCombo = [0, 0];
+      this.hitstop = 0;
+      this.trainingBehavior = options.trainingBehavior || "idle";
+      if (Number.isFinite(options.health))
+        this.fighters[0].hp = clamp(
+          options.health,
+          1,
+          this.fighters[0].mech.hp,
+        );
     }
     random() {
       this.seed = (this.seed * 1664525 + 1013904223) >>> 0;
@@ -75,7 +112,17 @@
       if (this.state === "ready") this.state = "playing";
     }
     ai(dt) {
-      if (this.mode === "training") return {};
+      if (this.mode === "training") {
+        if (this.trainingBehavior === "guard") return { guard: true };
+        if (this.trainingBehavior === "attack") {
+          const [p, c] = this.fighters;
+          return {
+            move: Math.abs(p.x - c.x) > 85 ? Math.sign(p.x - c.x) : 0,
+            melee: Math.floor(this.elapsed * 2) % 3 === 0,
+          };
+        }
+        return {};
+      }
       this.aiClock -= dt;
       const [p, c] = this.fighters,
         d = Math.abs(p.x - c.x),
@@ -90,7 +137,13 @@
             (b) => b.owner === 0 && Math.abs(b.x - c.x) < 180,
           );
         this.aiIntent = {
-          move: d > c.mech.range - 15 ? dir : d < 45 ? -dir : 0,
+          move:
+            d >
+            (["hound", "seraph"].includes(c.mech.key) ? 280 : c.mech.range - 15)
+              ? dir
+              : d < (["hound", "seraph"].includes(c.mech.key) ? 160 : 45)
+                ? -dir
+                : 0,
           guard: threat && this.random() < (easy ? 0.2 : hard ? 0.85 : 0.55),
           melee: d < c.mech.range && this.random() < (easy ? 0.4 : 0.8),
           shoot: d > 120 && this.random() < (easy ? 0.25 : 0.6),
@@ -108,6 +161,12 @@
       if (this.state !== "playing") return;
       dt = clamp(dt, 0, 0.04);
       this.events = [];
+      if (this.hitstop > 0) {
+        this.hitstop = Math.max(0, this.hitstop - dt);
+        // Preserve a brief press made during an impact freeze.
+        if (input.melee) this.fighters[0].meleeBuffer = combat.buffer;
+        return;
+      }
       this.elapsed += dt;
       if (this.mode !== "training") this.time = Math.max(0, this.time - dt);
       const inputs = [
@@ -124,18 +183,31 @@
         a.x = clamp(a.x - overlap * sign, MIN_X, MAX_X);
         b.x = clamp(b.x + overlap * sign, MIN_X, MAX_X);
       }
+      const contacts = [];
       this.fighters.forEach((f, i) => {
         const other = this.fighters[1 - i];
-        if (f.melee > 0.12 && f.melee < 0.28 && !f.meleeHit) {
-          f.meleeHit = true;
+        if (f.attackPhase === "active" && !f.meleeHit) {
           if (
-            Math.abs(f.x - other.x) < f.mech.range &&
+            Math.abs(f.x - other.x) < f.mech.range + (f.combo === 3 ? 16 : 0) &&
             Math.abs(f.y - other.y) < 75 &&
             (other.x - f.x) * f.facing > 0
-          )
-            this.hit(other, f, f.mech.attack, f.x, "slash");
+          ) {
+            f.meleeHit = true;
+            contacts.push({
+              other,
+              f,
+              damage:
+                f.mech.attack *
+                (f.combo === 3 ? 1.4 : f.combo === 2 ? 0.85 : 1) *
+                (f.riposte > 0 ? 1.2 : 1),
+              x: f.x,
+            });
+          }
         }
       });
+      // Resolve contacts from the same tick together: slot 0 must not always win a trade.
+      for (const contact of contacts)
+        this.hit(contact.other, contact.f, contact.damage, contact.x, "slash");
       this.projectiles = this.projectiles.filter((p) => {
         const old = p.x;
         p.x += p.vx * dt;
@@ -156,7 +228,10 @@
       this.fields = this.fields.filter((f) => f.age < f.duration);
       if (this.mode === "training") {
         for (const f of this.fighters) {
-          if (f.hp <= 0) f.hp = f.mech.hp;
+          if (f.hp <= 0) {
+            f.hp = f.mech.hp;
+            f.impact = f.stagger = f.stun = 0;
+          }
         }
       } else if (a.hp <= 0 || b.hp <= 0 || this.time <= 0) {
         this.state = "ended";
@@ -177,13 +252,38 @@
         "dash",
         "ultimate",
         "slow",
+        "meleeBuffer",
+        "comboWindow",
+        "parryCooldown",
+        "parryWindow",
+        "impactDelay",
+        "stagger",
+        "staggerGrace",
+        "riposte",
       ])
         f[key] = Math.max(0, f[key] - dt);
+      const profile = combat.profiles[f.mech.key];
+      if (f.impactDelay <= 0 && f.stagger <= 0)
+        f.impact = Math.max(0, f.impact - 26 * dt);
+      if (f.melee > 0) {
+        f.attackAge += dt;
+        const windup =
+          profile.windup * (f.combo === 2 ? 0.8 : f.combo === 3 ? 1.15 : 1);
+        f.attackPhase =
+          f.attackAge < windup
+            ? "windup"
+            : f.attackAge < windup + profile.active
+              ? "active"
+              : "recovery";
+      } else f.attackPhase = "idle";
+      if (input.melee && !f.lastMelee) f.meleeBuffer = combat.buffer;
+      if (!f.comboWindow && !f.melee) f.combo = 0;
       f.facing = other.x >= f.x ? 1 : -1;
       f.charge = Math.min(
         100,
         f.charge + dt * (this.mode === "training" && f.id === 0 ? 30 : 2.8),
       );
+      const wasGuard = f.guard;
       f.guard =
         !!input.guard &&
         f.energy > 0 &&
@@ -191,10 +291,20 @@
         f.melee <= 0 &&
         f.dash <= 0 &&
         f.ultimate <= 0;
+      if (f.guard && !wasGuard && !f.lastGuard && f.parryCooldown <= 0) {
+        f.parryWindow = combat.parryWindow;
+        f.parryCooldown = 0.55;
+      }
+      f.guardAge = f.guard ? (wasGuard ? f.guardAge + dt : 0) : 1;
+      if (!f.guard) f.parryWindow = 0;
       if (f.guard) {
         f.energy = Math.max(0, f.energy - 17 * dt);
         if (!f.energy) this.breakGuard(f);
-      } else f.energy = Math.min(100, f.energy + (f.stun > 0 ? 8 : 22) * dt);
+      } else
+        f.energy = Math.min(
+          100,
+          f.energy + (f.stun > 0 ? 8 : 22) * f.mech.regen * dt,
+        );
       const canAct = f.stun <= 0 && !f.guard && f.ultimate <= 0;
       f.crouch =
         !!input.crouch &&
@@ -226,9 +336,24 @@
           f.dashCooldown = 0.72;
           this.events.push({ type: "dash", x: f.x, y: f.y - 40, id: f.id });
         }
-        if (f.dash <= 0 && input.melee && f.meleeCooldown <= 0) {
-          f.melee = 0.4;
-          f.meleeCooldown = f.mech.cooldown;
+        if (
+          f.dash <= 0 &&
+          (input.melee || f.meleeBuffer > 0) &&
+          f.meleeCooldown <= 0
+        ) {
+          f.combo = f.comboWindow > 0 ? (f.combo % 3) + 1 : 1;
+          const windup =
+            profile.windup * (f.combo === 2 ? 0.8 : f.combo === 3 ? 1.15 : 1);
+          f.melee =
+            windup +
+            profile.active +
+            profile.recovery +
+            (f.combo === 3 ? 0.12 : 0);
+          f.meleeCooldown = f.melee;
+          f.comboWindow = f.melee + 0.42;
+          f.attackAge = 0;
+          f.attackPhase = "windup";
+          f.meleeBuffer = 0;
           f.meleeHit = false;
           this.events.push({ type: "swing", x: f.x, y: f.y - 50, id: f.id });
         }
@@ -240,14 +365,15 @@
           f.energy >= 12
         ) {
           f.energy -= 12;
-          f.shotCooldown = 0.46;
+          f.shotCooldown = profile.shotInterval;
           this.projectiles.push({
             x: f.x + f.facing * 38,
             y: f.y - (f.crouch ? 28 : 56),
-            vx: f.facing * 530,
+            vx: f.facing * profile.shotSpeed,
             owner: f.id,
             life: 2,
             damage: f.mech.shot,
+            style: profile.style,
           });
           this.events.push({
             type: "shoot",
@@ -260,11 +386,13 @@
       f.lastJump = !!input.jump;
       f.lastDash = !!input.dash;
       f.lastUlt = !!input.ult;
+      f.lastMelee = !!input.melee;
+      f.lastGuard = !!input.guard;
       f.vx =
         f.stun > 0 || f.ultimate > 0
           ? 0
           : f.dash > 0
-            ? f.dashDir * 560
+            ? f.dashDir * profile.dashSpeed
             : movement *
               (f.crouch ? 40 : f.guard ? 55 : f.melee > 0 ? 65 : f.mech.speed) *
               (f.slow > 0 ? 0.45 : 1);
@@ -358,9 +486,10 @@
         z.tick = 1;
         this.events.push({ type: "frost", x: z.x, y: FLOOR - 40, id: f.id });
         if (Math.abs(t.x - z.x) < 230 && t.y > FLOOR - 155) {
-          this.hit(t, f, 28, z.x, "ultimate");
-          t.slow = 3;
-          t.stun = 0.65;
+          if (this.hit(t, f, 28, z.x, "ultimate")) {
+            t.slow = 3;
+            t.stun = Math.max(t.stun, 0.65);
+          }
         }
       }
     }
@@ -371,7 +500,49 @@
     }
     hit(target, source, damage, sourceX, kind) {
       const blocked = target.guard && (sourceX - target.x) * target.facing >= 0;
-      const dealt = damage * (blocked ? 0.2 : 1);
+      // Short evade window is readable through the afterimage; fields cannot be dodged through.
+      if (
+        target.dash > 0.035 &&
+        target.dash < 0.135 &&
+        ["shot", "slash"].includes(kind)
+      ) {
+        this.events.push({
+          type: "evade",
+          x: target.x,
+          y: target.y - 55,
+          id: target.id,
+        });
+        return false;
+      }
+      if (blocked && target.parryWindow > 0 && kind !== "gravity") {
+        target.parryWindow = 0;
+        target.energy = Math.min(100, target.energy + 14);
+        target.riposte = 1.2;
+        target.charge = Math.min(100, target.charge + 8);
+        this.parries[target.id]++;
+        if (kind === "slash") {
+          source.stun = 0.32;
+          source.melee = 0;
+          source.attackPhase = "idle";
+        }
+        this.addImpact(source, target, 28);
+        this.hitstop = 0.055;
+        this.events.push({
+          type: "parry",
+          x: target.x,
+          y: target.y - 55,
+          id: target.id,
+        });
+        return false;
+      }
+      const exposed = target.stagger > 0;
+      const dealt =
+        Math.round(
+          damage *
+            (blocked ? 0.2 : exposed ? 1.25 : 1) *
+            target.mech.armorScale *
+            10,
+        ) / 10;
       target.hp = Math.max(0, Math.round((target.hp - dealt) * 10) / 10);
       target.flash = 0.12;
       this.hits[source.id]++;
@@ -383,15 +554,49 @@
         target.energy = Math.max(0, target.energy - damage * 1.6);
         if (!target.energy) this.breakGuard(target);
       } else {
-        target.stun =
-          kind === "slash" ? 0.22 : kind === "gravity" ? 0.035 : 0.1;
+        target.stun = Math.max(
+          target.stun,
+          kind === "slash" ? 0.18 : kind === "gravity" ? 0.035 : 0.08,
+        );
         target.melee = 0;
+        target.attackPhase = "idle";
         target.x = clamp(
           target.x + Math.sign(target.x - sourceX) * (kind === "slash" ? 8 : 3),
           MIN_X,
           MAX_X,
         );
       }
+      const profile = combat.profiles[source.mech.key];
+      const impact =
+        kind === "slash"
+          ? profile.impact * (source.combo === 3 ? 1.5 : 1)
+          : kind === "shot"
+            ? profile.shotImpact
+            : kind === "gravity"
+              ? 4
+              : 24;
+      this.addImpact(
+        target,
+        source,
+        impact * (blocked ? 0.4 : 1) * source.mech.impactScale,
+      );
+      if (kind === "slash" && !blocked)
+        this.maxCombo[source.id] = Math.max(
+          this.maxCombo[source.id],
+          source.combo,
+        );
+      if (kind === "slash" && !blocked) source.riposte = 0;
+      if (kind !== "gravity")
+        this.hitstop = Math.max(
+          this.hitstop,
+          blocked
+            ? 0.02
+            : kind === "slash"
+              ? 0.045
+              : kind === "ultimate"
+                ? 0.07
+                : 0.015,
+        );
       this.events.push({
         type: blocked ? "block" : "hit",
         x: target.x,
@@ -399,6 +604,30 @@
         damage: dealt,
         id: target.id,
         source: source.id,
+        kind,
+        exposed,
+        direction: Math.sign(target.x - sourceX),
+      });
+      return !blocked;
+    }
+    addImpact(target, source, amount) {
+      if (target.stagger > 0 || target.staggerGrace > 0) return;
+      target.impact = Math.min(100, target.impact + amount);
+      target.impactDelay = 1.8;
+      if (target.impact < combat.staggerLimit) return;
+      target.impact = 0;
+      target.stagger = combat.staggerDuration;
+      target.staggerGrace = combat.staggerDuration + 1;
+      target.stun = Math.max(target.stun, combat.staggerDuration);
+      target.guard = false;
+      target.melee = 0;
+      target.attackPhase = "idle";
+      this.staggers[source.id]++;
+      this.events.push({
+        type: "stagger",
+        x: target.x,
+        y: target.y - 60,
+        id: target.id,
       });
     }
   }

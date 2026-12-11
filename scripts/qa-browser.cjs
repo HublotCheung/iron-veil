@@ -29,6 +29,9 @@ async function training(p) {
   await p.locator("#mode").blur();
   await p.locator("#start").click();
   await p.waitForFunction(() => IRON_VEIL.snapshot().state === "playing");
+  await p.waitForFunction(
+    () => document.querySelector("#combat-note").textContent === "",
+  );
   await frames(p);
 }
 async function range(p, id, value) {
@@ -283,6 +286,9 @@ async function range(p, id, value) {
     await p.locator("#map").blur();
     await p.locator("#start").click();
     await p.waitForFunction(() => IRON_VEIL.snapshot().state === "playing");
+    await p.waitForFunction(
+      () => document.querySelector("#combat-note").textContent === "",
+    );
     await frames(p);
     await p.screenshot({
       path: path.join(root, `docs/map-${map}.png`),
