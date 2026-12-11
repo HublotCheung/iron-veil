@@ -5,11 +5,11 @@
 
 [简体中文](README.md) · [English design](docs/DESIGN.en.md) · [中文设计](docs/DESIGN.md) · [Validation](docs/VALIDATION.md)
 
-An original pixel mech arena by Hublot Cheung. **V5: A Signal in the Ash** adds three-hit chains, perfect guard, impact stagger, core loadouts and a three-chapter story operation, with renewed combat feedback, wasteland art and field-terminal UI. Remappable keyboard/gamepad input, touch layouts and full **English, Simplified Chinese and Traditional Chinese** remain available.
+An original pixel mech action game by Hublot Cheung. **V6: The Long Way Home** rebuilds the main experience around three scrolling sectors, elevated rescue routes, multiple enemies, relay checkpoints and two-phase wardens. Original Aseprite sprites and a Blender-authored relay join parallax scenery, radio storytelling and adaptive synthesized music. Arena, training, the V5 operation, remappable inputs and **English, Simplified Chinese and Traditional Chinese** remain available.
 
-[Architecture](docs/ARCHITECTURE.md) · [Design research / 中文](docs/REDESIGN-v5.md) · [V5 release notes](docs/RELEASE-v5.md)
+[Architecture](docs/ARCHITECTURE.md) · [V6 redesign / 中文](docs/REBUILD-v6.md) · [V6 release notes](docs/RELEASE-v6.md) · [Design references](docs/REDESIGN-v5.md)
 
-![English gameplay and all five chassis](docs/gameplay-en.png)
+![English campaign gameplay](docs/campaign-en.png)
 
 ## Play instantly
 
@@ -21,7 +21,7 @@ Hosted publicly on GitHub Pages. No company network, download or installation is
 
 Choose a language and battlefield above the arena. Share a language-specific URL with `?lang=en`, `?lang=zh-CN` or `?lang=zh-TW`. Language changes reload the page. Map, chassis, opponent, mode or difficulty changes reset the round.
 
-For offline play, download the [v5.0.0 release](https://github.com/HublotCheung/iron-veil/releases/tag/v5.0.0), extract everything and open `index.html`. No account, installation or connection is required.
+For offline play, download the [v6.0.0 release](https://github.com/HublotCheung/iron-veil/releases/tag/v6.0.0), extract everything and open `index.html`. No account, installation or connection is required.
 
 ```bash
 git clone https://github.com/HublotCheung/iron-veil.git
@@ -33,16 +33,18 @@ Visit <http://127.0.0.1:8765>. The development server and tests need Node.js 20+
 
 ## Combat
 
-**Choose a frame and core, then select Begin operation.** Cross three defensive lines, choose recovery upgrades between battles and decide between the evacuation train and the lost city archive. Chapter boundaries save in this browser; losing lets you retry the current chapter with its starting health.
+**Choose a frame, core and difficulty, then select Begin campaign.** Explore sectors spanning 3200 / 3500 / 3800 logical pixels, each with two elevated rescue signals, a relay and a warden. Hold Guard for 0.85 seconds beside a beacon to rescue a survivor. Clear the relay approach and reach it to restore armor and save defeated enemies/rescues. Defeat or reload restores that checkpoint; actions after it must be repeated.
+
+There is no campaign timer. Defeat every hostile and reach the exit to complete a sector. Two intermission upgrades carry forward; each new chapter restores armor. The train/archive ending preserves your actual rescue count. Frame/core/difficulty lock after starting. Finish the journey to begin a new loadout.
 
 - Tap or hold melee for a three-hit chain. The finisher has more damage and impact, but longer recovery.
 - Guard within 120 ms of a hit to deflect, recover EN and briefly empower your next melee hit.
 - Filling impact exposes a fighter for 0.8 seconds with 25% extra damage taken. Recovery protection prevents immediate stagger chains.
 - Standard, Skirmish and Siege cores trade health, mobility, energy recovery and impact.
 
-Fight the CPU on three difficulty levels. Destroy your opponent within 90 seconds. At timeout, the higher remaining health **percentage** wins; equal values draw. Mechs automatically face their opponent.
+**Arena mode:** fight the CPU on three difficulty levels. Destroy your opponent within 90 seconds. At timeout, the higher remaining health **percentage** wins; equal values draw. Mechs automatically face their nearest opponent. Campaign adds scout pursuit, sentry warnings, armored guards, warden phases, 90 ms coyote time, 130 ms jump buffering and player hit grace.
 
-Firing costs 12 EN; boosting costs 22 EN. The middle of a boost briefly evades ordinary melee and projectiles, not ultimate fields. Frontal guarding reduces damage by 80%, drains energy and breaks at zero. Ultimate charge starts at 20% and builds with time and combat. Press I at 100%.
+Firing costs 12 EN; boosting costs 22 EN. The middle of a boost briefly evades ordinary melee and projectiles, not ultimate fields. Frontal guarding reduces damage by 80%, drains energy and breaks at zero. Ultimate charge starts at 45% in campaign, 20% in arena, and builds with time and combat. Press I at 100%.
 
 Training has no timer, selectable idle/guard/sparring targets, health restoration at zero and rapid player ultimate recharge.
 
@@ -54,7 +56,7 @@ Training has no timer, selectable idle/guard/sparring targets, health restoratio
 | Seraph | Avian skeleton, six hinged feathers, extended lance | 105 | 11 / 12 | Orbital beam, 0.9-second warning, 42 damage |
 | Boreal | Squat armor, asymmetric blast-door shield, cryo reactor | 130 | 17 / 8 | Radius-230 frost pulse, 28 damage, freeze and slow |
 
-Values are for the standard core and first strike, before guard/exposure modifiers. Position and timing determine whether attacks connect. The timer measures active simulation time, excluding brief hitstop. This is a learning demo with provisional balance.
+Values are for the arena's standard core and first strike, before guard/exposure modifiers. Campaign ultimates use separate multi-target damage values. Position and timing determine whether attacks connect. The arena timer measures active simulation time, excluding brief hitstop. This is a learning demo with provisional balance.
 
 | Action | Input |
 |---|---|
@@ -85,7 +87,7 @@ Open **Controls** above the arena:
 
 Nonstandard devices can remap individual buttons and axes. Disconnecting, switching windows, rotating the screen or opening a dialog pauses combat. Release inputs after reconnecting. Physical controllers and phones have not been tested; the browser must recognize the paired device.
 
-Audio is initially off. Settings persist locally and include volume, particle density and camera shake. Reduced-motion preferences are respected.
+Audio is initially off. Settings persist locally and include separate effect/music volume, particle density and camera shake. Campaign music changes its pulse for exploration, combat and wardens, then fades on pause. Reduced-motion preferences are respected.
 
 ## World and implementation
 
@@ -93,9 +95,9 @@ Audio is initially off. Settings persist locally and include volume, particle de
 - **Rust Graveyard:** oxidized red and scorched brown; furnace grilles, cranes and chimneys.
 - **Ash Expanse:** bone white and gray green; evacuation gate, hollow towers and an abandoned train.
 
-Maps are visual themes with identical gameplay geometry. Original 960 × 420 procedural pixel art uses separate chassis functions, clipped armor wear, pistons, vents, rivets and independent silhouettes. Portraits share the in-game renderer. Effects include sword trails, strike-zone rings, gravity orbits, an orbital beam and expanding ice. No external image/audio assets or Dead Cells assets are included.
+Arena maps are visual themes with identical gameplay geometry. Campaign uses different scrolling routes, platforms and encounters within these palettes. Original pixel art uses separate chassis functions, clipped armor wear, pistons, vents, rivets and independent silhouettes. Portraits share the in-game renderer. Effects include sword trails, impact sparks, gravity orbits, an orbital beam and expanding ice. No downloaded assets or Dead Cells assets are included.
 
-`src/model.js` runs deterministic 60 Hz combat; `src/combat.js` owns action profiles and loadouts; `src/operation.js` owns chapter, reward and ending transitions. Rendering, input, translations and Web Audio stay separate. Aseprite MCP authored the six-frame impact source in `assets/fx/`; `src/impact-frames.js` supplies cached pixel data without image downloads. Phaser 3.90.0 is bundled locally under MIT. Backgrounds are cached; particles cap at 850 or 180; HUD updates at 20 Hz. Classic script tags preserve offline `file://` support. See [architecture](docs/ARCHITECTURE.md).
+`src/model.js` supplies shared 60 Hz combat; `campaign.js` adds multi-entity simulation; `campaign-data`, `campaign-session`, `campaign-view` and `campaign-ui` separate content, progression, rendering and presentation. Aseprite MCP authored eight enemy frames and six impact frames. Blender MCP authored the relay, exporting 200 projected polygons. [Editable sources and scripts](assets/README.md) are included. Phaser 3.90.0 is bundled locally under MIT; particles cap at 850 or 180; HUD updates at 20 Hz. Classic scripts preserve offline `file://` support. See [architecture](docs/ARCHITECTURE.md).
 
 ## Screenshots and checks
 
@@ -103,7 +105,9 @@ Maps are visual themes with identical gameplay geometry. Original 960 × 420 pro
 
 [Operation](docs/operation-en.png) · [Recovery](docs/recovery-1-en.png) · [Ending](docs/ending-en.png)
 
-Screenshots are English first and include only English and Simplified Chinese; the game still supports Traditional Chinese. `npm test` runs 51 checks, including 25 matchups, combo timing, parry, stagger, trade fairness, loadouts and operation saves. Browser checks cover the existing controls and offline entrypoint; `scripts/qa-v5.cjs` wins all three operation chapters using keyboard input and verifies recovery, reload-resume and an ending. See [validation](docs/VALIDATION.md). Playwright is optional; runtime gameplay has no added dependency.
+[V6 campaign / English](docs/campaign-en.png) · [简体中文](docs/campaign-zh-CN.png) · [Relay](docs/campaign-relay-en.png) · [Six-rescue ending](docs/campaign-ending-en.png) · [Mobile campaign](docs/campaign-mobile-en.png)
+
+Screenshots are English first and include only English and Simplified Chinese; the game still supports Traditional Chinese. `npm test` runs 68 checks, including 17 new campaign checks for platforming, multiple targets, warning timing, rescue/checkpoint rules and progression. Full keyboard campaign, legacy input regression and delivery checks are detailed in [V6 validation](docs/VALIDATION-v6.md). Playwright is optional; gameplay has no added dependency. Physical phones/controllers and Safari/Firefox remain untested.
 
 The current GitHub authorization lacks workflow scope. The optional CI template is in `docs/ci-template.yml`; remote CI is not enabled.
 

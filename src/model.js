@@ -66,6 +66,8 @@
       options = {},
     ) {
       this.mode = mode;
+      this.minX = MIN_X;
+      this.maxX = MAX_X;
       this.fighters = [
         fighter(
           0,
@@ -397,7 +399,7 @@
               (f.crouch ? 40 : f.guard ? 55 : f.melee > 0 ? 65 : f.mech.speed) *
               (f.slow > 0 ? 0.45 : 1);
       f.moving = Math.abs(f.vx) > 0;
-      f.x = clamp(f.x + f.vx * dt, MIN_X, MAX_X);
+      f.x = clamp(f.x + f.vx * dt, this.minX, this.maxX);
       f.vy += 1040 * dt;
       f.y += f.vy * dt;
       if (f.y >= FLOOR) {
@@ -562,8 +564,8 @@
         target.attackPhase = "idle";
         target.x = clamp(
           target.x + Math.sign(target.x - sourceX) * (kind === "slash" ? 8 : 3),
-          MIN_X,
-          MAX_X,
+          this.minX,
+          this.maxX,
         );
       }
       const profile = combat.profiles[source.mech.key];
@@ -631,6 +633,6 @@
       });
     }
   }
-  root.MechModel = { Battle, FLOOR, MIN_X, MAX_X };
+  root.MechModel = { Battle, fighter, FLOOR, MIN_X, MAX_X };
   if (typeof module !== "undefined") module.exports = root.MechModel;
 })(globalThis);

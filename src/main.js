@@ -9,6 +9,7 @@
   let preferences = {
     quality: reduceMotion ? "low" : "high",
     volume: 60,
+    music: 25,
     shake: !reduceMotion,
     sound: false,
     map: "dunes",
@@ -19,6 +20,8 @@
       preferences.quality = saved.quality;
     if (Number.isFinite(saved.volume))
       preferences.volume = Math.max(0, Math.min(100, saved.volume));
+    if (Number.isFinite(saved.music))
+      preferences.music = Math.max(0, Math.min(100, saved.music));
     if (typeof saved.shake === "boolean")
       preferences.shake = saved.shake && !reduceMotion;
     if (typeof saved.sound === "boolean") preferences.sound = saved.sound;
@@ -39,6 +42,22 @@
     wins = 0,
     losses = 0;
   let hudClock = 0;
+  const campaign = new MechCampaignUI({
+    launch: () => {
+      $("mode").value = "campaign";
+      selectFrame(campaign.run?.player ?? selected);
+      start();
+      $("machine").scrollIntoView({
+        behavior: reduceMotion ? "instant" : "smooth",
+        block: "start",
+      });
+    },
+    reset: () => selectFrame(campaign.run?.player ?? selected),
+    pause: () => {
+      if (["playing", "countdown"].includes(battle?.state)) pause();
+      clearInput();
+    },
+  });
   let operation = null,
     endings = [],
     storageAvailable = true;
@@ -113,6 +132,7 @@
     $("storage-note").textContent = storageAvailable
       ? ""
       : t("存储不可用：本次进度仅在当前页面保留。");
+    campaign.configure($("mode").value === "campaign");
   }
   function newOperation() {
     operation = MechOperation.create(
@@ -239,8 +259,10 @@
   function applyPreferences() {
     $("quality").value = preferences.quality;
     $("volume").value = preferences.volume;
+    $("music-volume").value = preferences.music;
     $("shake").checked = preferences.shake;
     sound.volume = preferences.volume / 100;
+    sound.musicVolume = preferences.music / 100;
     sound.enabled = preferences.sound;
     $("sound").textContent = t("音效") + " " + (sound.enabled ? "ON" : "OFF");
     $("sound").setAttribute("aria-pressed", String(sound.enabled));
@@ -340,6 +362,7 @@
   }
   function reset() {
     const active = $("mode").value === "operation";
+    const exploring = $("mode").value === "campaign";
     if (active && !operation) newOperation();
     if (active) {
       selected = operation.player;
@@ -350,19 +373,43 @@
       $("map").value = preferences.map;
       updateMap();
     }
-    battle = new MechModel.Battle(
-      $("difficulty").value,
-      Math.floor(Math.random() * 1e6),
-      selected,
-      Number($("enemy").value),
-      $("mode").value,
-      {
-        module: $("module").value,
-        upgrades: active ? operation.upgrades : [],
-        health: active ? operation.health : null,
-        trainingBehavior: $("training-target").value,
-      },
-    );
+    if (exploring) {
+      battle = campaign.prepare(
+        selected,
+        $("module").value,
+        $("difficulty").value,
+      );
+      selected = campaign.preview.player;
+      $("module").value = campaign.preview.core;
+      $("difficulty").value = campaign.preview.difficulty;
+      preferences.map = battle.level.map;
+      $("map").value = preferences.map;
+      updateMap();
+    } else
+      battle = new MechModel.Battle(
+        $("difficulty").value,
+        Math.floor(Math.random() * 1e6),
+        selected,
+        Number($("enemy").value),
+        $("mode").value,
+        {
+          module: $("module").value,
+          upgrades: active ? operation.upgrades : [],
+          health: active ? operation.health : null,
+          trainingBehavior: $("training-target").value,
+        },
+      );
+    $("ult-description").textContent = exploring
+      ? t(
+          [
+            "战役协议：四段突进斩，每段基础伤害 13，可命中多个近处目标。",
+            "战役协议：五次标记轰炸，每次基础伤害 19，覆盖目标周围区域。",
+            "战役协议：引力井牵引附近敌军，每次脉冲基础伤害 7。",
+            "战役协议：预警 0.9 秒后轰击标记区域，基础伤害 54。",
+            "战役协议：半径 240 的寒潮，基础伤害 38，命中后减速 3 秒。",
+          ][selected],
+        )
+      : MechRoster[selected].ultInfo;
     particles = [];
     accumulator = 0;
     countdown = 0;
@@ -396,6 +443,19 @@
     );
     hud();
     operationUI();
+    if (exploring) {
+      panel(
+        "THE LONG WAY HOME",
+        battle.level.name,
+        t(battle.level.intro),
+        campaign.run?.phase && campaign.run.phase !== "mission"
+          ? "查看战役结算"
+          : "启动归途",
+        "无时限 · 探索／救援／突破",
+      );
+      $("mode-label").textContent = " / " + t("归途战役");
+      campaign.briefing(battle, controls);
+    }
     if (active) {
       panel(
         MechOperation.missions[operation.stage].callsign,
@@ -416,6 +476,7 @@
   }
   function start() {
     if (controls?.blocked()) return;
+    if ($("mode").value === "campaign" && campaign.start()) return;
     if ($("mode").value === "operation" && operation?.phase !== "briefing") {
       operationDialog();
       return;
@@ -445,6 +506,7 @@
       $("status").textContent = t("引擎启动中");
       sound.play("start");
     }
+    campaign.configure($("mode").value === "campaign");
   }
   function pause() {
     if (battle.state === "paused") {
@@ -471,10 +533,14 @@
     $("pause").setAttribute("aria-label", t("继续游戏"));
   }
   function hud() {
-    battle.fighters.forEach((f, i) => {
+    const hudFighters =
+      battle.mode === "campaign"
+        ? [battle.fighters[0], battle.nearest()]
+        : battle.fighters;
+    hudFighters.forEach((f, i) => {
       $("pilot" + i).style.setProperty("--mech", f.mech.color);
       $("name" + i).innerHTML =
-        f.mech.name + " <small>" + f.mech.en + "</small>";
+        t(f.mech.name) + " <small>" + f.mech.en + "</small>";
       $("hp" + i).innerHTML =
         Math.ceil(f.hp) + " <small>/ " + f.mech.hp + "</small>";
       const health = $("health" + i);
@@ -501,9 +567,11 @@
       $("pilot" + i).classList.toggle("exposed", f.stagger > 0);
     });
     $("timer").textContent =
-      battle.mode === "training"
-        ? "∞"
-        : String(Math.ceil(battle.time)).padStart(2, "0");
+      battle.mode === "campaign"
+        ? String(campaign.preview.chapter + 1).padStart(2, "0")
+        : battle.mode === "training"
+          ? "∞"
+          : String(Math.ceil(battle.time)).padStart(2, "0");
     $("round").textContent = String(round).padStart(2, "0");
     $("round-label").textContent = t(
       {
@@ -514,6 +582,7 @@
         ended: "COMPLETE",
       }[battle.state],
     );
+    if (battle.mode === "campaign") campaign.hud(battle, controls);
   }
   function burst(e) {
     const col =
@@ -579,7 +648,12 @@
   }
   function events() {
     for (const e of battle.events) {
-      if (e.type !== "hit" || Math.random() > 0.35) sound.play(e.type);
+      if (battle.mode === "campaign") campaign.event(e, battle);
+      if (
+        !["radio", "checkpoint"].includes(e.type) &&
+        (e.type !== "hit" || Math.random() > 0.35)
+      )
+        sound.play(e.type);
       if (e.x !== undefined) burst(e);
       if (
         ["hit", "explosion", "beam", "frost"].includes(e.type) &&
@@ -634,6 +708,24 @@
                 : "重试本章",
             ) + " ↗";
           operationUI();
+        }
+        if (battle.mode === "campaign") {
+          $("start").textContent =
+            t(
+              win
+                ? "查看战役结算"
+                : battle.checkpointActive
+                  ? "从检查点重试"
+                  : "重试当前任务",
+            ) + " ↗";
+          $("overlay-copy").textContent = win
+            ? t("已救援") +
+              " " +
+              battle.rescues.filter((r) => r.done).length +
+              " / 2"
+            : t(battle.lastCause) +
+              " · " +
+              t("靠近救援信标并保持防御；清理中继站前的敌军可恢复装甲并保存。");
         }
         $("status").textContent = t(
           draw ? "战斗平局" : win ? "任务完成" : "战斗结束",
@@ -746,7 +838,7 @@
     $("map").blur();
   });
   applyPreferences();
-  selectFrame(0);
+  selectFrame(campaign.run?.player ?? 0);
   class Arena extends Phaser.Scene {
     constructor() {
       super("Arena");
@@ -814,7 +906,8 @@
           if (noteTime <= 0) $("combat-note").textContent = "";
         }
       }
-      MechArt.render(
+      sound.updateMusic(battle);
+      (battle.mode === "campaign" ? MechCampaignView.render : MechArt.render)(
         this.context,
         battle,
         visualTime,
@@ -874,6 +967,8 @@
     $(id).addEventListener("change", () => {
       if (id === "mode" && $("mode").value === "operation" && operation)
         selectFrame(operation.player);
+      else if (id === "mode" && $("mode").value === "campaign" && campaign.run)
+        selectFrame(campaign.run.player);
       else reset();
       $(id).blur();
     });
@@ -894,10 +989,11 @@
   $("settings-open").addEventListener("click", () => showDialog("settings"));
   $("manual-done").addEventListener("click", () => $("manual").close());
   $("settings-done").addEventListener("click", () => $("settings").close());
-  ["quality", "volume", "shake"].forEach((id) =>
+  ["quality", "volume", "music-volume", "shake"].forEach((id) =>
     $(id).addEventListener("input", () => {
       preferences.quality = $("quality").value;
       preferences.volume = Number($("volume").value);
+      preferences.music = Number($("music-volume").value);
       preferences.shake = $("shake").checked && !reduceMotion;
       applyPreferences();
       save();
@@ -954,11 +1050,33 @@
             attackPhase: f.attackPhase,
             parryWindow: f.parryWindow,
             hpMax: f.mech.hp,
+            type: f.type || "frame",
+            warning: f.warning || 0,
+            phase: f.phase || 1,
+            grounded: f.grounded,
+            vy: f.vy,
+            originX: f.originX ?? f.x,
           })),
           preferences: { ...preferences },
           controls: controls.snapshot(),
           winner: battle.winner,
-          version: "5.0.0",
+          version: "6.0.0",
+          campaign:
+            battle.mode === "campaign"
+              ? {
+                  chapter: campaign.preview.chapter,
+                  phase: campaign.run?.phase || "mission",
+                  cameraX: battle.cameraX,
+                  width: battle.level.width,
+                  platforms: battle.level.platforms,
+                  rescues: battle.rescues.map((r) => ({ ...r })),
+                  checkpoint: battle.checkpointActive,
+                  hazards: battle.hazards.map((h) => ({ ...h })),
+                  saved: campaign.run
+                    ? JSON.parse(JSON.stringify(campaign.run))
+                    : null,
+                }
+              : null,
           operation: operation ? JSON.parse(JSON.stringify(operation)) : null,
           endings: [...endings],
           combat: {

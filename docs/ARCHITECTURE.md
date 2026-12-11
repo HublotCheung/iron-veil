@@ -1,5 +1,5 @@
 <!-- IRON VEIL · © 2026 Hublot Cheung · 非商业交流学习 · 侵权必究 -->
-# V5 Architecture / 架构设计
+# V6 Architecture / 架构设计
 
 The runtime stays browser-native and offline-capable. Phaser 3.90 owns the scene and display; gameplay state belongs to the independent simulation.
 
@@ -7,6 +7,15 @@ The runtime stays browser-native and offline-capable. Phaser 3.90 owns the scene
 flowchart LR
   Devices[Keyboard / touch / gamepad] --> Controls[controls.js + input.js]
   Controls -->|semantic actions| Battle[model.js / Battle]
+  Controls -->|same semantic actions| Campaign[campaign.js / Campaign extends Battle]
+  Levels[campaign-data.js] --> Campaign
+  Session[campaign-session.js] -->|loadout / checkpoint| Campaign
+  Campaign -->|events / snapshots| Presenter[campaign-ui.js]
+  Presenter --> Session
+  Campaign --> View[campaign-view.js]
+  Campaign --> Audio
+  View --> Art
+  Campaign -.->|shared move / hit / cast| Battle
   Config[roster.js + combat.js] --> Battle
   Operation[operation.js / chapter state] -->|loadout and starting health| Battle
   Battle -->|state| Art[chassis.js + art.js]
@@ -27,21 +36,43 @@ flowchart LR
 | `combat.js` | Action timings, projectile styles, core tradeoffs, pure loadout assembly | DOM, canvas, localStorage |
 | `model.js` | Fighters, collisions, AI, damage, parry, combo, stagger, victory, bounded events | DOM / Phaser / audio resources |
 | `operation.js` | Three mission records, reward choices, validated chapter transitions | Frame-level battle mutation |
+| `campaign-data.js` | Sector geometry, enemies, rescue/relay locations, radio triggers | Frame-level mutation or DOM |
+| `campaign.js` | Multi-entity simulation, platforms, boss AI, rescue/exit rules, checkpoint snapshots | DOM, storage or asset loading |
+| `campaign-session.js` | Validated campaign schema, progression, upgrades and ending | Physics or DOM |
+| `campaign-ui.js` | Campaign DOM, translated radio, save adapter, recovery/ending dialog | Damage and movement rules |
+| `campaign-view.js` | Camera composition, parallax, sprites, geometry projection and warning overlays | Simulation mutation |
 | `input.js` | Action definitions, binding validation, deadzone, layout bounds | Combat rules |
 | `controls.js` | Hardware sampling, touch layout editing, remap UI, neutral gate, interruption | Hit detection or skill power |
 | `main.js` | Fixed update loop, lifecycle, locale/preferences, expedition UI/save adapter, event fan-out | A second copy of damage rules |
 | `chassis.js` | Chassis poses, pixel materials, cached map construction | Mutable simulation |
 | `art.js` | Viewport composition, particles, projectile appearances, Aseprite frame cache | HP or progression |
-| `audio.js` | Synth voices, metal transient layers, mixer compressor and rate limiting | Essential gameplay information available only by sound |
-| `i18n.js`, `control-i18n.js`, `v5-i18n.js` | EN / zh-CN / zh-TW content | Mode-specific rules |
+| `audio.js` | Synth voices, metallic transients, exploration/combat/boss music, separate gain controls | Essential gameplay information available only by sound |
+| `i18n.js`, `control-i18n.js`, `v5-i18n.js`, `v6-i18n.js` | EN / zh-CN / zh-TW content | Mode-specific rules |
 
-`main.js` remains the browser composition root, including expedition DOM events. New rules live outside it; further content growth should extract the DOM expedition presenter before adding another mode.
+`main.js` remains the browser composition root. V6 extracts its campaign DOM/save adapter into `campaign-ui.js`; legacy operation UI remains in `main.js`. `Campaign` reuses `Battle.move/hit/cast`, while owning multi-target contacts, projectile dispatch and campaign-specific ultimate damage. Horizontal bounds are instance properties rather than arena constants. This preserves old arena behavior without forcing a new engine or dependencies.
+
+## Campaign state and persistence
+
+```mermaid
+stateDiagram-v2
+  [*] --> mission
+  mission --> mission: relay save / defeat / reload
+  mission --> recovery: sectors 1–2 cleared and exit reached
+  recovery --> mission: choose unused upgrade
+  mission --> decision: sector 3 cleared and exit reached
+  decision --> complete: train or archive
+  complete --> mission: new journey
+```
+
+`iron-veil-campaign-v1` is independent of the V5 operation save. A session stores schema version, player/core/difficulty, chapter, phase, unique upgrades, previous chapters' rescue count, current result, ending and optional checkpoint. Checkpoints contain relay X plus indices of defeated enemies and rescued survivors. They are captured at relay activation and after subsequent rescues, not continuously. Restoring spawns at the relay with full armor and removes saved enemies; unsaved movement/combat is replayed.
+
+Restore validates chapter bounds, upgrade count, allowed IDs, unique enemy/rescue indices and relay approach clearance. Damage, renderer objects, audio nodes and DOM are never serialized. Invalid data falls back to a new campaign; denied localStorage keeps the session in memory and displays a warning. Chapter victory, upgrade and ending transitions are phase-guarded against duplicate application.
 
 ## Simulation and animation
 
 The browser accumulates delta time and advances `Battle.step(1/60, semanticInput)`. Incoming frame delta is capped at 50 ms to avoid an unbounded catch-up spiral. The model caps arbitrary test deltas at 40 ms. Seeded AI uses an LCG, so equal seeds and inputs reproduce the same result.
 
-Each melee action moves through `windup → active → recovery → idle`; the renderer derives pose, warning diamond and slash visibility from that phase. A single hit latch prevents repeated damage in one active window. The combo has a separate 420 ms continuation window and 140 ms input buffer. Damage resolution consumes only simulation state.
+Each melee action moves through `windup → active → recovery → idle`; the renderer derives pose, warning diamond and slash visibility from that phase. Arena uses a hit latch; campaign uses a per-swing target set to allow one contact per enemy. Active contacts are captured before resolution to preserve simultaneous trades. The combo has a separate 420 ms continuation window and 140 ms input buffer. Damage resolution consumes only simulation state.
 
 Combat emits plain objects, e.g. `{type:"hit", id, source, x, y, damage, kind, exposed, direction}`. Rendering and audio consume them once per fixed step, then clear the queue. `hitstop` freezes combat timers, physics and the round clock for a short number of simulation ticks; particles continue settling. Thus “90 seconds” means active simulated combat time, not a strict wall-clock deadline.
 
@@ -72,17 +103,19 @@ Existing `iron-veil-v2`, language and control preference keys stay compatible. `
 
 The six 48×48 frames are rasterized once to offscreen canvases and reused for each impact. No PNG network fetch or CORS dependency is added to the runtime. PNG sprite-sheet documentation is not loaded by the game. Pixel data and source files are original and attributed.
 
+V6 adds `build-enemies.lua → sentinels.aseprite → enemy-frames.js` (eight 128×72 frames, scout/sentry halves), plus `build-relay.py → relay.blend → captured MCP projected faces → import-relay.py → relay-mesh.js`. The Blender source contains a separate authored scene and ships in the offline archive; the browser only needs the 200 projected polygon records. See [asset provenance](../assets/README.md).
+
 ## Budgets and accessibility
 
-- Simulation: 60 Hz; HUD: 20 Hz; static scenery cached.
+- Simulation: 60 Hz; HUD: 20 Hz; arena scenery cached; campaign parallax rendered per frame with offscreen culling.
 - Particle cap: 850 high / 180 low, including flash/ring/damage labels.
 - Impact cache: 6 × 48 × 48 RGBA surfaces; temporary render objects are not persisted.
-- Audio: at most 16 concurrent tonal voices; 35 ms same-event throttle; per-event metal noise tail ≤130 ms.
+- Effects: at most 16 concurrent tonal voices, 35 ms same-event throttle, metallic tail ≤130 ms. Music uses separately enveloped short notes scheduled one beat at a time; exploration/combat/boss beat intervals are 650/400/310 ms.
 - Sound defaults off. No attack information depends solely on audio or color.
 - Reduced motion suppresses camera shake and defaults to low particles. Combat timing cues remain.
 - Input dialogs interrupt combat, gamepad disconnect pauses, orientation changes pause; continuation requires fresh neutral input.
-- Read-only `IRON_VEIL.snapshot()` includes version, fighters, combat counters and operation state. It offers no force-win or mutable debug API.
+- Read-only `IRON_VEIL.snapshot()` includes version, fighters, combat counters, operation and campaign state. It offers no force-win or mutable debug API.
 
 ## Scope limits
 
-This is a single-player 2D arena and three-chapter operation, not a network-authoritative game or general ECS engine. No remote accounts, analytics, cloud save or new package dependencies. Local simulation tests and browser QA are separate; simulated gamepads/viewports are not claims of physical hardware validation.
+This is a single-player scrolling 2D campaign with legacy arena/operation modes, not a network-authoritative game or general ECS engine. No remote accounts, analytics, cloud save or new package dependencies. Local simulation tests and browser QA are separate; simulated gamepads/viewports are not claims of physical hardware validation.

@@ -1,0 +1,278 @@
+/* IRON VEIL · © 2026 Hublot Cheung · 非商业交流学习 · 侵权必究 */
+body.campaign-active {
+  background:
+    radial-gradient(ellipse at 15% 0%, #29404780, transparent 65%), #141e24;
+}
+.campaign-active .operation-strip {
+  display: none;
+}
+.campaign-active .intro {
+  padding-top: 30px;
+  padding-bottom: 30px;
+}
+.campaign-active .intro h1 {
+  font-size: clamp(32px, 3.8vw, 58px);
+}
+.campaign-active .machine {
+  border-color: #566963;
+}
+.campaign-launchpad {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 24px 28px;
+  margin: 0 0 22px;
+  border: 1px solid #75887760;
+  border-left: 3px solid #d9be88;
+  background: linear-gradient(115deg, #2e4145, #263638 70%, #3b4034);
+}
+.campaign-launchpad > div:first-child {
+  display: grid;
+  gap: 8px;
+  flex: 1;
+}
+.campaign-launchpad strong {
+  font-size: 24px;
+  font-weight: 550;
+  letter-spacing: -0.5px;
+  color: #eee7d5;
+}
+.campaign-launchpad small {
+  color: #c5c8b7;
+  font-size: 11px;
+}
+.campaign-route {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #c0cfc3;
+  font: 10px/1.8 monospace;
+  margin-right: auto;
+}
+.campaign-route i {
+  display: block;
+  width: 28px;
+  height: 1px;
+  background: #97b3a4;
+  opacity: 0.6;
+}
+.campaign-route span:first-child {
+  color: #edce94;
+}
+.campaign-launchpad .primary {
+  white-space: nowrap;
+  min-height: 46px;
+  padding: 12px 22px;
+}
+#campaign-log {
+  white-space: nowrap;
+  font-size: 11px;
+}
+.campaign-hud {
+  padding: 13px 20px 10px;
+  background: #203237;
+  border-top: 1px solid #5b7068;
+}
+.campaign-hud > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11px;
+}
+.campaign-hud strong {
+  color: #e0ddc1;
+  font-weight: 500;
+}
+.campaign-hud span {
+  color: #a8c7bb;
+  font: 10px monospace;
+}
+.route-track {
+  height: 2px;
+  background: #53706880;
+  margin: 9px 0 6px;
+}
+.route-track i {
+  display: block;
+  width: 0;
+  height: 2px;
+  background: #daba7d;
+  transition: width 0.1s linear;
+}
+#checkpoint-state {
+  color: #9bb5a8;
+  font: 9px monospace;
+  letter-spacing: 1px;
+}
+.campaign-radio {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  min-height: 53px;
+  padding: 13px 20px;
+  background: #17272d;
+  border-bottom: 1px solid #5b706840;
+  color: #a6b7ad;
+}
+.campaign-radio > span {
+  color: #b9c5ae;
+  flex-shrink: 0;
+  font: 9px monospace;
+  letter-spacing: 1px;
+}
+.campaign-radio p {
+  font-size: 11px;
+  line-height: 1.65;
+  margin: 0;
+  opacity: 0.65;
+  transition: opacity 0.3s;
+}
+.campaign-radio.speaking p {
+  opacity: 1;
+  color: #e2d8b9;
+}
+.campaign-mode .hud {
+  background: #1b2d32;
+  padding-top: 16px;
+  padding-bottom: 14px;
+}
+.campaign-mode .pilot-heading small {
+  color: #a8b7ab;
+}
+.campaign-mode .clock > span {
+  font-size: 0;
+}
+.campaign-mode .clock > span::before {
+  content: "SECTOR";
+  font: 8px monospace;
+  letter-spacing: 1px;
+}
+.campaign-mode .clock > span b {
+  display: none;
+}
+.campaign-mode .clock strong {
+  font-size: 31px;
+  color: #d7c89e;
+}
+.campaign-mode .energy-line,
+.campaign-mode .charge-line {
+  margin-top: 6px;
+}
+.campaign-mode .overlay {
+  background: linear-gradient(90deg, #112128db, #182b32aa);
+}
+.campaign-mode .start-panel {
+  max-width: 550px;
+}
+.campaign-mode .start-panel > small:first-child {
+  color: #c4dcc6;
+  letter-spacing: 3px;
+}
+.campaign-mode .start-panel h2 {
+  font-size: clamp(22px, 3vw, 35px);
+}
+.campaign-mode .start-panel p {
+  line-height: 1.7;
+  max-width: 470px;
+}
+.campaign-mode.focus-play .campaign-radio {
+  display: none;
+}
+.campaign-mode.focus-play .campaign-hud {
+  padding: 6px 12px;
+  flex-shrink: 0;
+}
+.campaign-mode.focus-play .route-track {
+  margin: 5px 0 0;
+}
+.campaign-mode.focus-play #checkpoint-state {
+  display: none;
+}
+.campaign-active .field-intel {
+  border-color: #5a7166;
+  background: #25383b;
+}
+.campaign-active .inspector {
+  background: #1c2b30;
+}
+.campaign-active .portrait-wrap {
+  background: radial-gradient(ellipse, #4d625344, transparent);
+}
+@media (max-width: 1100px) {
+  .campaign-route {
+    display: none;
+  }
+  .campaign-launchpad {
+    gap: 15px;
+    padding: 20px;
+  }
+}
+@media (max-width: 600px) {
+  .campaign-launchpad {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 17px;
+    gap: 12px;
+  }
+  .campaign-launchpad > div:first-child {
+    grid-column: 1/-1;
+  }
+  .campaign-launchpad strong {
+    font-size: 23px;
+  }
+  .campaign-launchpad .primary {
+    width: 100%;
+  }
+  .campaign-hud {
+    padding: 10px 12px;
+  }
+  .campaign-hud > div:first-child {
+    font-size: 9px;
+  }
+  .campaign-hud span {
+    font-size: 8px;
+  }
+  .campaign-radio {
+    gap: 10px;
+    padding: 10px 12px;
+  }
+  .campaign-radio > span {
+    font-size: 8px;
+  }
+  .campaign-radio p {
+    font-size: 10px;
+  }
+  .campaign-mode .hud {
+    padding: 10px 12px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .campaign-mode.focus-play .campaign-hud {
+    position: absolute;
+    top: 99px;
+    left: 14px;
+    width: min(52%, 440px);
+    background: #182a3099;
+    padding: 5px 9px;
+    z-index: 4;
+    pointer-events: none;
+  }
+  .campaign-mode.focus-play .campaign-hud > div:first-child {
+    font-size: 8px;
+  }
+  .campaign-mode.focus-play .campaign-hud span {
+    font-size: 8px;
+  }
+  .campaign-mode.focus-play .hud {
+    padding: 7px 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-track i,
+  .campaign-radio p {
+    transition: none;
+  }
+}
+[hidden] {
+  display: none !important;
+}

@@ -398,5 +398,7 @@
     mech: MechChassis.draw,
     render,
     portrait,
+    fields,
+    impactFrame,
   };
 })(globalThis);

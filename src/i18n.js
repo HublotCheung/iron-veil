@@ -383,16 +383,16 @@
     document.documentElement.lang = locale;
     document.title =
       locale === "en"
-        ? "IRON VEIL / Wasteland Chronicles"
+        ? "IRON VEIL / The Long Way Home"
         : locale === "zh-TW"
-          ? "鐵幕決鬥 / 末日荒原"
-          : "铁幕决斗 / 末日荒原";
+          ? "鐵幕決鬥 / 歸途"
+          : "铁幕决斗 / 归途";
     document.querySelector('meta[name="description"]').content =
       locale === "en"
-        ? "Original pixel mech combat. Five unique machines, three wasteland maps. Play instantly."
+        ? "Original pixel mech campaign. Explore three wasteland sectors, rescue survivors and defeat wardens. Play instantly."
         : locale === "zh-TW"
-          ? "原創像素機甲對戰。五種獨立機體，三片末日荒原，點擊即玩。"
-          : "原创像素机甲对战。五种独立机体，三片末日荒原，点击即玩。";
+          ? "原創像素機甲戰役。探索三片廢土、救援倖存者、挑戰首領，點擊即玩。"
+          : "原创像素机甲战役。探索三片废土、救援幸存者、挑战首领，点击即玩。";
     document.getElementById("language").value = locale;
   }
   MechRoster.forEach((m) =>

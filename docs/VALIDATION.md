@@ -1,5 +1,9 @@
 <!-- IRON VEIL · © 2026 Hublot Cheung · 非商业交流学习 · 侵权必究 -->
-# V5 Validation / 验证记录
+# Validation / 验证记录
+
+**当前版本 V6「归途」：[完整验证记录](VALIDATION-v6.md)。** 包含新增战役逻辑、键盘完整通关、检查点恢复、移动布局及离线／公网验证。以下为 V5 历史记录，保留原始验证范围；脚本已随当前版本更新。
+
+## V5 historical record / 历史记录
 
 2026-12-11 · macOS · headless desktop Chrome driven by Playwright. Mobile uses viewport/Pointer Events emulation; controllers use simulated Gamepad API objects.
 

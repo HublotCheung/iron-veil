@@ -11,11 +11,12 @@
     <meta name="author" content="Hublot Cheung" />
     <meta
       name="description"
-      content="铁幕决斗 IRON VEIL：原创像素机甲竞技场，五台机甲、五种终结技，支持离线与触屏。"
+      content="铁幕决斗 IRON VEIL：原创像素机甲动作战役，探索废土、救援幸存者、挑战首领，支持离线与触屏。"
     />
     <title>IRON VEIL / 铁幕决斗</title>
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="campaign.css" />
   </head>
   <body>
     <div class="shell">
@@ -40,9 +41,11 @@
       <main>
         <section class="intro">
           <div>
-            <div class="eyebrow"><i></i> WASTELAND CHRONICLES / VOL. 05</div>
-            <h1>文明已逝，<em>钢铁未熄。</em></h1>
-            <p>五种战争遗物，三片末日荒原。驾驶你的机甲，穿越最后一道铁幕。</p>
+            <div class="eyebrow">
+              <i></i> IRON VEIL / CHAPTERS OF THE WASTELAND / 06
+            </div>
+            <h1>把最后一盏灯，<em>留给归途。</em></h1>
+            <p>穿越废土，突破封锁，带他们回家。</p>
           </div>
           <div class="sector">
             <span>战区选择 <b>03 SECTORS</b></span>
@@ -57,6 +60,19 @@
               <option value="en">English</option>
             </select>
           </div>
+        </section>
+        <section class="campaign-launchpad">
+          <div>
+            <span class="eyebrow">THE LONG WAY HOME</span
+            ><strong>归途战役</strong
+            ><small id="campaign-save">三张探索关卡 · 六个救援目标</small>
+          </div>
+          <div class="campaign-route" aria-hidden="true">
+            <span>01<br />CAUSEWAY</span><i></i><span>02<br />FOUNDRY</span
+            ><i></i><span>03<br />TERMINUS</span>
+          </div>
+          <button id="campaign-launch" class="primary">启动归途 ↗</button>
+          <button id="campaign-log">通讯日志</button>
         </section>
         <section class="operation-strip" aria-label="远征行动">
           <div class="operation-mark" aria-hidden="true">
@@ -198,6 +214,18 @@
                 aria-live="polite"
               ></div>
             </div>
+            <div id="campaign-hud" class="campaign-hud" hidden>
+              <div>
+                <strong id="campaign-objective"></strong
+                ><span id="campaign-count"></span>
+              </div>
+              <div class="route-track"><i id="campaign-progress"></i></div>
+              <small id="checkpoint-state"></small>
+            </div>
+            <div id="campaign-radio" class="campaign-radio" hidden>
+              <span>RADIO / 09.16</span>
+              <p id="radio-copy" aria-live="polite"></p>
+            </div>
             <div class="machine-bottom">
               <span id="battle-tip"
                 >终结技能量充满后，按
@@ -281,6 +309,7 @@
                 <option value="hard">精英</option></select
               ><label for="mode">战斗模式</label
               ><select id="mode">
+                <option value="campaign" selected>归途战役 · 探索与救援</option>
                 <option value="duel">竞技对战 · 90 秒</option>
                 <option value="training">训练场 · 无限终结技充能</option>
                 <option value="operation">远征行动 · 三章节</option>
@@ -323,7 +352,7 @@
       </main>
       <footer>
         <span>IRON VEIL <i>/</i> © 2026 Hublot Cheung</span
-        ><span>原创作品 · 非商业交流学习 · 侵权必究 <b>V5.0</b></span>
+        ><span>原创作品 · 非商业交流学习 · 侵权必究 <b>V6.0</b></span>
       </footer>
     </div>
     <dialog id="manual">
@@ -332,6 +361,10 @@
       </form>
       <span class="eyebrow">FIELD MANUAL</span>
       <h2>驾驶员操作手册</h2>
+      <p>
+        归途战役没有倒计时。跳上高台寻找救援信标，靠近并保持防御完成救援。清除中继站前的敌军后抵达中继站可恢复装甲并保存；清除全部守军并到达出口才能通关。
+      </p>
+      <h3>竞技对战 · 90 秒</h3>
       <p>
         选择五台原创机甲中的一台与电脑交战。90
         秒内击毁对方获胜；时间耗尽时比较剩余生命百分比，相同则平局。
@@ -366,6 +399,15 @@
       <p id="operation-copy"></p>
       <div id="operation-options" class="operation-options"></div>
       <p id="storage-note" role="status"></p>
+    </dialog>
+    <dialog id="campaign-dialog" class="operation-dialog">
+      <form method="dialog">
+        <button class="close" aria-label="关闭设置">×</button>
+      </form>
+      <span class="eyebrow">THE LONG WAY HOME / FIELD RECORD</span>
+      <h2 id="campaign-title">归途记录</h2>
+      <p id="campaign-copy"></p>
+      <div id="campaign-options" class="operation-options"></div>
     </dialog>
     <dialog id="control-settings">
       <form method="dialog">
@@ -443,6 +485,13 @@
           max="100"
           value="60" /></label
       ><label class="setting-row"
+        >配乐音量<input
+          id="music-volume"
+          type="range"
+          min="0"
+          max="100"
+          value="25" /></label
+      ><label class="setting-row"
         >屏幕震动<input id="shake" type="checkbox" checked
       /></label>
       <p>
@@ -456,15 +505,23 @@
     <script src="src/i18n.js"></script>
     <script src="src/control-i18n.js"></script>
     <script src="src/v5-i18n.js"></script>
+    <script src="src/v6-i18n.js"></script>
     <script src="src/input.js"></script>
     <script src="src/controls.js"></script>
     <script src="src/combat.js"></script>
     <script src="src/operation.js"></script>
     <script src="src/model.js"></script>
+    <script src="src/campaign-data.js"></script>
+    <script src="src/campaign-session.js"></script>
+    <script src="src/campaign.js"></script>
     <script src="src/chassis.js"></script>
     <script src="src/impact-frames.js"></script>
+    <script src="src/enemy-frames.js"></script>
+    <script src="src/relay-mesh.js"></script>
     <script src="src/art.js"></script>
+    <script src="src/campaign-view.js"></script>
     <script src="src/audio.js"></script>
+    <script src="src/campaign-ui.js"></script>
     <script src="src/main.js"></script>
   </body>
 </html>

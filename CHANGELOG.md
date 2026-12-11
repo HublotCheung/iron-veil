@@ -1,6 +1,16 @@
 <!-- IRON VEIL · © 2026 Hublot Cheung · 非商业交流学习 · 侵权必究 -->
 # 更新记录
 
+## 6.0.0 — 2026-12-11
+
+- 重建主体验为「归途」横向探索战役：三张不同路线、六次可选救援、中途恢复与检查点、出口条件、两次升级及双结局。
+- 新增多敌人模拟、追击兵／预警炮台／重装守卫、两阶段首领、受击保护、离台宽限与跳跃缓冲。
+- 实际使用 Aseprite MCP 制作八帧敌军图集、Blender MCP 制作中继门并导出 2D 投影；保留可编辑源文件和制作脚本。
+- 新增视差场景、任务与救援 HUD、通讯日志、探索／交战／首领配乐；三语言与原有自定义输入保留。
+- 拆分关卡内容、战役模拟、会话存档、渲染及 UI；新增 17 项逻辑检查。验证和已知限制见 [V6 验证记录](docs/VALIDATION-v6.md)。
+
+English: Three scrolling campaign sectors, six rescues, relay checkpoints, multi-enemy combat, two-phase wardens, original Aseprite/Blender production assets, adaptive music and modular campaign architecture. See [V6 release notes](docs/RELEASE-v6.md).
+
 ## 5.0.0 — 2026-12-11
 
 - 三段连招、输入缓冲、精准格挡、冲击失衡与冲刺闪避；五机体动作和弹速差异化，同时命中的近战公平结算。
