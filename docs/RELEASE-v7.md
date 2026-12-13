@@ -22,6 +22,6 @@ A full visual and UI presentation rebuild with V6 gameplay preserved. Five new p
 
 Verified with 68 simulation checks, a full keyboard campaign with six rescues, checkpoint reload/retry, remapping, simulated touch/gamepad input, three locales and responsive layouts. Physical phones/controllers and Safari/Firefox remain untested.
 
-Unzip the attached archive and open `iron-veil/index.html` for offline play. See [design and tool evidence](REBUILD-v7.md) and [validation](VALIDATION-v7.md).
+Unzip the attached archive and open `iron-veil/index.html` for offline play. See [design and tool evidence](https://github.com/HublotCheung/iron-veil/blob/main/docs/REBUILD-v7.md) and [validation](https://github.com/HublotCheung/iron-veil/blob/main/docs/VALIDATION-v7.md).
 
 © 2026 Hublot Cheung · Noncommercial learning and exchange only · All rights reserved · 侵权必究。

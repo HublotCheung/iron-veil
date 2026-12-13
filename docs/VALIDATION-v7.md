@@ -31,7 +31,11 @@ Blender MCP successfully authored `ruins-v7.blend`, containing 100 objects. Its 
 
 ## Delivery
 
-`python3 scripts/package.py` verified attribution in all 127 included files and PNG metadata, then validated the ZIP contents. The extracted archive passed `qa-public.cjs` through a `file://` URL: V7.0.0, 26 scripts, campaign movement, training crouch/ultimate, music scheduling and 48 bindings, with **zero HTTP requests**, zero failed requests and zero JS errors. Public URL verification is recorded after publication.
+`python3 scripts/package.py` verified attribution in all 127 included files and PNG metadata, then validated the ZIP contents. The extracted archive passed `qa-public.cjs` through a `file://` URL: V7.0.0, 26 scripts, campaign movement, training crouch/ultimate, music scheduling and 48 bindings, with **zero HTTP requests**, zero failed requests and zero JS errors.
+
+GitHub Pages deployment [49058792925](https://github.com/HublotCheung/iron-veil/actions/runs/49058792925) succeeded for implementation commit `cdf5ccb810c3b946005fbe69188d49366a4a7ab8`. A fresh anonymous Chrome context then passed `qa-public.cjs` at **https://hublotcheung.github.io/iron-veil/?lang=en**: HTTP 200, V7.0.0, all 26 scripts HTTP 200, campaign movement, training crouch/ultimate, audio scheduling and 48 bindings. Zero JS errors and zero failed requests.
+
+All 109 local Markdown links were also checked and resolve. Subsequent release-documentation changes do not alter the verified runtime.
 
 ## Limits
 
