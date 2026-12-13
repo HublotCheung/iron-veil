@@ -1,9 +1,11 @@
 <!-- IRON VEIL · © 2026 Hublot Cheung · 非商业交流学习 · 侵权必究 -->
-# V6 游戏设计：归途
+# V7 游戏设计：归途 · 风蚀钢铁
 
 [English version](DESIGN.en.md)
 
-[V6 完整重设计与工具方法](REBUILD-v6.md) · [动作时序与竞品依据](REDESIGN-v5.md) · [模块架构与状态机](ARCHITECTURE.md) · [验证记录](VALIDATION.md)
+[V7 美术与 UI 重建](REBUILD-v7.md) · [V6 玩法设计](REBUILD-v6.md) · [动作时序与竞品依据](REDESIGN-v5.md) · [模块架构与状态机](ARCHITECTURE.md) · [V7 验证](VALIDATION-v7.md)
+
+V7 保留以下玩法与数值，重建整个美术与 UI 呈现层。机体改用分层 Aseprite 像素图集，三章接入 Blender 构件与共用缓存视差；UI 改为深墨蓝、氧化铜和暖信号色，并缩减重复战役 HUD。最新呈现实现与工具证据以 [V7 设计](REBUILD-v7.md) 为准。
 
 V6 的核心循环是“勘察路线 → 交战 → 登高救援 → 中继站恢复与保存 → 首领封锁 → 携救援结果继续”。三张长关卡宽 3200／3500／3800，六个救援目标、两次升级和两个结局形成完整旅程。战役没有倒计时，清除全部守军并抵达出口才通关。竞技、训练和 V5 远征保留为独立模式。
 

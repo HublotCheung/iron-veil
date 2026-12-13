@@ -5,11 +5,11 @@
 
 [English](README.en.md) · [中文设计文档](docs/DESIGN.md) · [English design](docs/DESIGN.en.md) · [验证记录](docs/VALIDATION.md)
 
-原创像素机甲动作游戏。**V6「归途」**把主体验重建为三张横向探索关卡：跨越高台、突破多敌人封锁、救援幸存者、连接中继站存档，再挑战两阶段首领。新增 Aseprite 敌军动画、Blender 中继门、视差场景、通讯剧情与自适应配乐。保留竞技、训练、V5 远征、自定义键盘／触屏／手柄及 **English、简体中文、繁體中文**。纯前端、无需安装。
+原创像素机甲动作游戏。**V7「风蚀钢铁」**重建五台机甲、敌军、三章场景、机库、HUD 与整套 UI，实际使用 Aseprite MCP 和 Blender MCP 制作可编辑资产。沿用「归途」的横向探索、救援、中继存档、两阶段首领与双结局。保留竞技、训练、远征、自定义键盘／触屏／手柄及 **English、简体中文、繁體中文**。纯前端、无需安装。
 
-[V6 全面重设计与工具使用](docs/REBUILD-v6.md) · [架构设计](docs/ARCHITECTURE.md) · [V6 发布说明](docs/RELEASE-v6.md) · [同类游戏参考](docs/REDESIGN-v5.md)
+[V7 美术与 UI 重建 / 工具记录](docs/REBUILD-v7.md) · [架构设计](docs/ARCHITECTURE.md) · [V7 发布说明](docs/RELEASE-v7.md) · [玩法设计](docs/REBUILD-v6.md)
 
-![English campaign gameplay](docs/campaign-en.png)
+![V7 English campaign gameplay](docs/v7-playing-en.png)
 
 ## 点击即玩
 
@@ -21,7 +21,7 @@
 
 语言选择器位于页面上方，地图和语言在手机上同样可选。切换语言将重新加载页面；切换地图、机甲、对手、难度或模式会重置本局。地图与语言偏好会自动保存。也可使用 URL 参数 `?lang=en`、`?lang=zh-TW`、`?lang=zh-CN` 分享指定语言。
 
-下载 [v6.0.0 离线包](https://github.com/HublotCheung/iron-veil/releases/tag/v6.0.0)，解压并打开 `index.html`，无需 Node.js、账号或网络。开发预览：
+下载 [v7.0.0 离线包](https://github.com/HublotCheung/iron-veil/releases/tag/v7.0.0)，解压并打开 `iron-veil/index.html`，无需 Node.js、账号或网络。开发预览：
 
 ```bash
 git clone https://github.com/HublotCheung/iron-veil.git
@@ -96,19 +96,21 @@ npm start
 
 | 地图 | 色调与场景 |
 |---|---|
-| 沙海残骸 | 冷青天空与沙金；中继天线、断裂高架、半埋运输残骸 |
-| 铁锈墓场 | 氧化铁红、焦褐；熔炉格栅、烟囱、废弃吊机 |
-| 灰烬荒原 | 骨白、灰绿；撤离闸门、空洞楼群、废弃列车 |
+| 沙海残骸 | 深蓝与旧铜；日轮、断桥、高架缆线、梯架与锈蚀垂带 |
+| 铁锈墓场 | 冷紫灰与炉火橙；铸造厂、烟囱、储罐、废弃齿轮 |
+| 灰烬荒原 | 冷蓝与灰白；高耸尖塔、环形遗迹与飘落灰雪 |
 
-960 × 420 逻辑场地、自适应显示视口，逐块装甲阴影、1–3 像素磨损、关节、散热栅、铆钉与活塞。五个独立绘制函数表达不同骨架；角色卡和实机使用同一模型。原创程序化 2D 美术与 Web Audio 合成音效，没有外部图片或音频下载，也不含《死亡细胞》的资产或代码。
+960 × 420 基础逻辑场地、自适应取景，单像素装甲阴影、磨损、关节、散热栅、铆钉与活塞。五台机甲改为 Aseprite 分层像素图集；角色卡和实机使用同一资产。原创 2D 美术与 Web Audio 合成音效，没有外部图片或音频下载，也不含《死亡细胞》的资产或代码。
 
-V6 使用 Aseprite MCP 制作八帧巡逻机／炮台图集，使用 Blender MCP 制作 40 个构件的中继门，导出 200 个投影多边形供 2D 画布绘制；可编辑源文件与制作脚本见 [资产记录](assets/README.md)。保留 V5 六帧接触火花、分阶段武器动作、残影与碎屑。所有资源随包交付，运行时无需 Blender、Aseprite 或网络。UI 使用冷炭灰、灰绿与旧黄铜，增加任务、救援、检查点与通讯信息。
+V7 实际通过 Aseprite MCP 制作五机体十二帧图集、重画八帧巡逻机／炮台；通过 Blender MCP 制作 100 个构件、500 个投影面的断桥／铸造厂／尖塔。可编辑源文件与复现脚本见 [资产记录](assets/README.md)。保留接触火花、分阶段武器动作、残影与碎屑。所有资源随包交付，运行时无需 Blender、Aseprite 或网络。UI 整体重写为深墨蓝、氧化铜与暖信号色，战役只保留一组主要状态信息。
 
 ### 截图：英文优先、仅英文与简中
 
-![简体中文战役实机](docs/campaign-zh-CN.png)
+![V7 简体中文战役实机](docs/v7-playing-zh-CN.png)
 
-V6：[中继站](docs/campaign-relay-en.png) · [六人救援结局](docs/campaign-ending-en.png) · [战役竖屏](docs/campaign-mobile-en.png) · [敌军图集](docs/sentinels-sheet.png)。
+V7：[完整界面 / EN](docs/v7-ready-en.png) · [简中界面](docs/v7-ready-zh-CN.png) · [机库](docs/v7-hangar-en.png) · [竖屏](docs/v7-mobile-390-en.png) · [横屏](docs/v7-mobile-844-en.png) · [机体图集](docs/frames-v7-sheet.png) · [敌军图集](docs/sentinels-sheet.png)。
+
+本轮通关：[中继站](docs/campaign-relay-en.png) · [六人救援结局](docs/campaign-ending-en.png)。
 
 英文截图：[控制设置](docs/controls-en.png) · [竖屏](docs/mobile-preview.png) · [横屏](docs/mobile-landscape-en.png) · [沙海](docs/map-dunes.png) · [铁锈](docs/map-rust.png) · [灰烬](docs/map-ash.png) · [终结技](docs/ultimate-preview.png)。
 
@@ -119,6 +121,8 @@ V5：[远征简报](docs/operation-en.png) · [战间整备](docs/recovery-1-en.
 ```text
 index.html             页面、HUD、对话框、语言与地图入口
 style.css              废土配色、响应式布局、焦点与减少动态效果
+input.css              触屏控件、改键面板与战斗视图几何
+campaign.css           单组战役 HUD、任务与通讯布局
 src/roster.js          机体属性、色板与技能说明
 src/combat.js          动作时序、弹体风格与核心配置
 src/operation.js       三章节内容、整备与结局状态机、存档校验
@@ -134,13 +138,16 @@ src/control-i18n.js    控制设置、布局编辑三语言文案
 src/input.js           输入映射、死区、绑定交换与布局校验
 src/controls.js        键盘、摇杆、手柄、绑定与触屏布局编辑
 src/model.js           独立战斗模拟、AI、伤害、技能、胜负判定
-src/chassis.js         五套独立机体、三张地图与像素材质绘制
+src/chassis.js         Aseprite 动作选帧、武器拖尾与状态反馈
+src/frame-atlas.js     五机体十二帧 RLE 像素数据
+src/world-art.js       共用世界材质、三层缓存视差、平台与气氛
+src/world-mesh.js      Blender 三组场景构件的 500 面投影
 src/art.js             技能特效、粒子、弹体与肖像渲染
 src/main.js            Phaser 场景、输入、HUD、语言与地图偏好
 src/audio.js           原创合成音效
 assets/fx/            Aseprite 可编辑接触火花源文件
-assets/characters/    Aseprite 八帧巡逻机与炮台源文件
-assets/environment/   Blender 原创中继门源文件
+assets/characters/    Aseprite 五机体与巡逻机／炮台分层源文件
+assets/environment/   Blender 中继门与三组遗迹源文件
 src/impact-frames.js   从 Aseprite 导出的六帧像素数据
 vendor/                本地 Phaser 3.90.0 与原始 MIT 许可
 scripts/serve.cjs       无依赖静态服务器
@@ -154,7 +161,7 @@ docs/                  中英设计、验证记录、多语言实机截图
 
 ## 验证
 
-`npm test`：68 项测试，保留原有 51 项并加入平台、离台宽限、跳跃缓冲、多目标伤害、预警、首领阶段、救援、检查点、出口及存档推进检查。浏览器完整通关、输入回归与交付验证的实际范围见 [V6 验证记录](docs/VALIDATION-v6.md)。
+`npm test`：68 项测试全部通过，覆盖战斗、输入、平台、离台宽限、跳跃缓冲、多目标伤害、预警、首领阶段、救援、检查点、出口及存档推进。V7 已再次完成浏览器三章六救援通关、真实失败重试和输入回归，见 [V7 验证记录](docs/VALIDATION-v7.md)。
 
 目前实测桌面 Chrome 及其移动设备模拟；实体手机和实体手柄尚未实测。进度仅保存在当前浏览器，无云存档或联网对战。Blender 模型仅用于离线美术制作，游戏仍为 2D。
 

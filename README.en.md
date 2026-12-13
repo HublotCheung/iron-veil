@@ -5,11 +5,11 @@
 
 [简体中文](README.md) · [English design](docs/DESIGN.en.md) · [中文设计](docs/DESIGN.md) · [Validation](docs/VALIDATION.md)
 
-An original pixel mech action game by Hublot Cheung. **V6: The Long Way Home** rebuilds the main experience around three scrolling sectors, elevated rescue routes, multiple enemies, relay checkpoints and two-phase wardens. Original Aseprite sprites and a Blender-authored relay join parallax scenery, radio storytelling and adaptive synthesized music. Arena, training, the V5 operation, remappable inputs and **English, Simplified Chinese and Traditional Chinese** remain available.
+An original pixel mech action game by Hublot Cheung. **V7: Weathered Steel** rebuilds the art and UI with five Aseprite-authored chassis, redesigned sentinels, Blender-authored ruins, new parallax scenery and a quieter interface. The Long Way Home's scrolling exploration, six rescues, relay checkpoints, two-phase wardens and endings remain intact. Arena, training, the operation, remappable inputs and **English, Simplified Chinese and Traditional Chinese** remain available.
 
-[Architecture](docs/ARCHITECTURE.md) · [V6 redesign / 中文](docs/REBUILD-v6.md) · [V6 release notes](docs/RELEASE-v6.md) · [Design references](docs/REDESIGN-v5.md)
+[V7 visual rebuild and tool evidence](docs/REBUILD-v7.md) · [Architecture](docs/ARCHITECTURE.md) · [V7 release notes](docs/RELEASE-v7.md) · [Gameplay design](docs/REBUILD-v6.md)
 
-![English campaign gameplay](docs/campaign-en.png)
+![V7 English campaign gameplay](docs/v7-playing-en.png)
 
 ## Play instantly
 
@@ -21,7 +21,7 @@ Hosted publicly on GitHub Pages. No company network, download or installation is
 
 Choose a language and battlefield above the arena. Share a language-specific URL with `?lang=en`, `?lang=zh-CN` or `?lang=zh-TW`. Language changes reload the page. Map, chassis, opponent, mode or difficulty changes reset the round.
 
-For offline play, download the [v6.0.0 release](https://github.com/HublotCheung/iron-veil/releases/tag/v6.0.0), extract everything and open `index.html`. No account, installation or connection is required.
+For offline play, download the [v7.0.0 release](https://github.com/HublotCheung/iron-veil/releases/tag/v7.0.0), extract everything and open `iron-veil/index.html`. No account, installation or connection is required.
 
 ```bash
 git clone https://github.com/HublotCheung/iron-veil.git
@@ -91,13 +91,13 @@ Audio is initially off. Settings persist locally and include separate effect/mus
 
 ## World and implementation
 
-- **Dune Wreckage:** cool teal sky and weathered gold; relay antenna, collapsed motorway and buried transport hull.
-- **Rust Graveyard:** oxidized red and scorched brown; furnace grilles, cranes and chimneys.
-- **Ash Expanse:** bone white and gray green; evacuation gate, hollow towers and an abandoned train.
+- **Dune Wreckage:** deep blue and weathered copper; sun, broken aqueduct, cables, ladders and torn pennants.
+- **Rust Graveyard:** muted mauve and furnace orange; industrial tanks, chimneys and abandoned gears.
+- **Ash Expanse:** cold blue and pale gray; spires, an enormous ring ruin and drifting ash.
 
-Arena maps are visual themes with identical gameplay geometry. Campaign uses different scrolling routes, platforms and encounters within these palettes. Original pixel art uses separate chassis functions, clipped armor wear, pistons, vents, rivets and independent silhouettes. Portraits share the in-game renderer. Effects include sword trails, impact sparks, gravity orbits, an orbital beam and expanding ice. No downloaded assets or Dead Cells assets are included.
+Arena maps are visual themes with identical gameplay geometry. Campaign uses different scrolling routes, platforms and encounters within these palettes. Layered Aseprite sprites supply original silhouettes, armor wear, pistons, vents and rivets. Portraits share the in-game renderer. Effects include sword trails, impact sparks, gravity orbits, an orbital beam and expanding ice. No downloaded assets or Dead Cells assets are included.
 
-`src/model.js` supplies shared 60 Hz combat; `campaign.js` adds multi-entity simulation; `campaign-data`, `campaign-session`, `campaign-view` and `campaign-ui` separate content, progression, rendering and presentation. Aseprite MCP authored eight enemy frames and six impact frames. Blender MCP authored the relay, exporting 200 projected polygons. [Editable sources and scripts](assets/README.md) are included. Phaser 3.90.0 is bundled locally under MIT; particles cap at 850 or 180; HUD updates at 20 Hz. Classic scripts preserve offline `file://` support. See [architecture](docs/ARCHITECTURE.md).
+`src/model.js` supplies shared 60 Hz combat; `campaign.js` adds multi-entity simulation; `campaign-data`, `campaign-session`, `campaign-view` and `campaign-ui` separate content, progression, rendering and presentation. V7 adds `world-art.js` for shared cached scenery and `frame-atlas.js` for twelve poses of five chassis. Aseprite MCP authored the chassis and redesigned eight enemy frames; Blender MCP authored 100 ruin components and 500 projected faces. [Editable sources and scripts](assets/README.md) are included. Phaser 3.90.0 is bundled locally under MIT; particles cap at 850 or 180; HUD updates at 20 Hz. Classic scripts preserve offline `file://` support. See [architecture](docs/ARCHITECTURE.md).
 
 ## Screenshots and checks
 
@@ -105,9 +105,9 @@ Arena maps are visual themes with identical gameplay geometry. Campaign uses dif
 
 [Operation](docs/operation-en.png) · [Recovery](docs/recovery-1-en.png) · [Ending](docs/ending-en.png)
 
-[V6 campaign / English](docs/campaign-en.png) · [简体中文](docs/campaign-zh-CN.png) · [Relay](docs/campaign-relay-en.png) · [Six-rescue ending](docs/campaign-ending-en.png) · [Mobile campaign](docs/campaign-mobile-en.png)
+[V7 interface / English](docs/v7-ready-en.png) · [简体中文](docs/v7-ready-zh-CN.png) · [Hangar](docs/v7-hangar-en.png) · [Portrait](docs/v7-mobile-390-en.png) · [Landscape](docs/v7-mobile-844-en.png) · [Chassis sheet](docs/frames-v7-sheet.png) · [Relay](docs/campaign-relay-en.png) · [Six-rescue ending](docs/campaign-ending-en.png)
 
-Screenshots are English first and include only English and Simplified Chinese; the game still supports Traditional Chinese. `npm test` runs 68 checks, including 17 new campaign checks for platforming, multiple targets, warning timing, rescue/checkpoint rules and progression. Full keyboard campaign, legacy input regression and delivery checks are detailed in [V6 validation](docs/VALIDATION-v6.md). Playwright is optional; gameplay has no added dependency. Physical phones/controllers and Safari/Firefox remain untested.
+Screenshots are English first and include only English and Simplified Chinese; the game still supports Traditional Chinese. All 68 simulation checks pass. V7 was replayed through all three chapters with six rescues; reload/retry, remapping, touch layouts, controller simulations and three languages pass. See [V7 validation](docs/VALIDATION-v7.md). Playwright is optional; gameplay has no added dependency. Physical phones/controllers and Safari/Firefox remain untested.
 
 The current GitHub authorization lacks workflow scope. The optional CI template is in `docs/ci-template.yml`; remote CI is not enabled.
 

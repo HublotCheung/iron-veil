@@ -39,10 +39,10 @@ const assert = require("node:assert/strict");
   await page.waitForFunction(
     () => window.IRON_VEIL && document.querySelector("#game canvas"),
   );
-  assert.match(await page.locator("footer").innerText(), /V6\.0/);
+  assert.match(await page.locator("footer").innerText(), /V7\.0/);
   assert.equal(
     (await page.evaluate(() => IRON_VEIL.snapshot())).version,
-    "6.0.0",
+    "7.0.0",
   );
   assert.equal(
     (await page.evaluate(() => IRON_VEIL.snapshot())).mode,
@@ -75,7 +75,7 @@ const assert = require("node:assert/strict");
   );
   await page.locator("#controls-open").click();
   assert.equal(await page.locator("[data-bind]").count(), 48);
-  assert.equal(assets.length, 23);
+  assert.equal(assets.length, 26);
   assert.ok(assets.every((a) => a.status === 200));
   assert.deepEqual(errors, []);
   assert.deepEqual(failed, []);
@@ -85,7 +85,7 @@ const assert = require("node:assert/strict");
     JSON.stringify({
       url,
       anonymous: true,
-      version: "6.0",
+      version: "7.0",
       scripts: assets.length,
       start: "pass",
       crouch: "pass",

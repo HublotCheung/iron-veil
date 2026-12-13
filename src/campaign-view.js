@@ -28,8 +28,8 @@
     if (!sprites)
       sprites = (root.MechEnemyFrames || []).map((pixels) => {
         const can = document.createElement("canvas");
-        can.width = 128;
-        can.height = 72;
+        can.width = 192;
+        can.height = 96;
         const ctx = can.getContext("2d");
         for (const [x, y, col] of pixels) rect(ctx, col, x, y, 1, 1);
         return can;
@@ -50,14 +50,14 @@
     if (source)
       c.drawImage(
         source,
-        f.type === "gunner" ? 64 : 0,
+        f.type === "gunner" ? 96 : 0,
         0,
-        64,
-        72,
-        -38,
-        -86,
-        76,
-        86,
+        96,
+        96,
+        -45,
+        -92,
+        90,
+        96,
       );
     c.restore();
   }
@@ -81,107 +81,51 @@
   }
   function render(c, b, time, particles, bg, quality = "high", height = 420) {
     const p = palettes[b.level.map],
-      zoom = Math.min(1, height / 420);
-    const floor = height > 500 ? height * 0.75 : 348 * zoom;
-    const left = b.cameraX - (960 / zoom - 960) / 2;
+      zoom =
+        height > 650 ? Math.min(1.7, height / 650) : Math.min(1, height / 420);
+    const floor = height > 500 ? height * 0.78 : 348 * zoom;
+    const left =
+      height > 650
+        ? Math.max(
+            0,
+            Math.min(b.level.width - 960 / zoom, b.fighters[0].x - 300 / zoom),
+          )
+        : b.cameraX - (960 / zoom - 960) / 2;
     c.clearRect(0, 0, 960, height);
-    const sky = c.createLinearGradient(0, 0, 0, floor);
-    sky.addColorStop(0, p[0]);
-    sky.addColorStop(1, p[1]);
-    c.fillStyle = sky;
-    c.fillRect(0, 0, 960, height);
-    // The skyline moves at three distinct depths; no tiled full-screen backdrop.
+    rect(c, MechWorldArt.themes[b.level.map].sky, 0, 0, 960, height);
     c.save();
     c.translate(0, floor - 348 * zoom);
     c.scale(zoom, zoom);
     const span = 960 / zoom;
-    c.globalAlpha = 0.7;
-    c.fillStyle = p[2];
-    c.beginPath();
-    c.arc(
-      span * 0.78 - left * 0.025,
-      80,
-      b.level.map === "rust" ? 29 : 42,
-      0,
-      7,
-    );
-    c.fill();
-    for (let layer = 0; layer < 3; layer++) {
-      const factor = [0.12, 0.27, 0.48][layer],
-        step = [125, 210, 280][layer];
-      for (let i = -2; i < Math.ceil((b.level.width + 1200) / step); i++) {
-        const x = i * step - left * factor,
-          h = 65 + ((i * 71 + layer * 43 + 900) % 155);
-        if (x < -250 || x > span + 100) continue;
-        const base = 290 + layer * 19;
-        rect(
-          c,
-          layer === 0 ? p[1] : layer === 1 ? p[3] : p[4],
-          x,
-          base - h,
-          42 + layer * 26,
-          h,
-        );
-        for (let y = base - h + 12; y < base - 8; y += 19)
-          for (let k = 0; k < 3; k++)
-            rect(
-              c,
-              (i + k + y) % 5 === 0 ? p[2] : p[0],
-              x + 7 + k * 12,
-              y,
-              3,
-              6,
-            );
-        if (layer === 1) {
-          line(c, p[3], x + 10, base - h, x + 85, base - h - 34, 3);
-          line(c, p[3], x + 85, base - h - 34, x + 110, base - h + 10, 2);
-        }
-        if (layer === 2) {
-          rect(c, p[3], x + 8, base - h + 5, 4, h - 5);
-          line(c, p[5], x, base - h, x + 60, base - h, 1);
-        }
-      }
-    }
-    c.globalAlpha = 1;
+    MechWorldArt.backdrop(c, b.level.map, time, left, span);
     c.restore();
     c.save();
     c.translate(-left * zoom, floor - 348 * zoom);
     c.scale(zoom, zoom);
-    rect(c, p[4], left, 348, 960 / zoom, Math.max(72, (height - floor) / zoom));
-    rect(c, p[5], left, 347, 960 / zoom, 2);
-    for (let x = Math.floor(left / 85) * 85; x < left + 960 / zoom; x += 85) {
-      line(c, "#1b252b", x, 356, x + 42, 368, 2);
-      line(c, "#1b252b", x + 42, 368, x + 65, 420, 2);
-      rect(c, p[3], x + 10, 352, 34, 3);
-      for (let j = 0; j < 10; j++)
-        rect(
-          c,
-          j % 3 ? p[3] : p[5],
-          x + ((j * 37) % 85),
-          359 + ((j * 13) % 54),
-          2 + (j % 3),
-          1,
-        );
-    }
+    MechWorldArt.ground(
+      c,
+      b.level.map,
+      left,
+      span,
+      Math.max(72, (height - floor) / zoom),
+    );
     relay(c, b.level.checkpoint, b.checkpointActive, 0.64);
     relay(c, b.level.width - 130, !b.living().length, 1.1);
     for (const [x, w, y] of b.level.platforms) {
-      rect(c, "#15252d", x, y, w, 14);
-      rect(c, p[5], x, y, w, 3);
-      rect(c, p[3], x + 3, y + 5, w - 6, 5);
-      for (let xx = x + 12; xx < x + w; xx += 32) {
-        rect(c, p[2], xx, y + 3, 11, 2);
-        line(c, p[3], xx, y + 14, xx + 35, 348, 3);
-      }
-      line(c, p[3], x + 6, y, x + 6, y - 30, 2);
-      line(c, p[3], x + w - 6, y, x + w - 6, y - 30, 2);
+      MechWorldArt.platform(c, b.level.map, x, w, y);
     }
     for (const r of b.rescues) {
       const glow = r.done ? "#a5dfca" : "#ebc783";
-      rect(c, "#1a292e", r.x - 17, r.y - 35, 34, 35);
-      rect(c, p[5], r.x - 14, r.y - 32, 28, 4);
-      rect(c, glow, r.x - 6, r.y - 23, 12, 11);
-      line(c, glow, r.x, r.y - 35, r.x, r.y - 55);
+      // Rescue beacons use a dedicated medical-cross silhouette.
+      rect(c, "#102636", r.x - 18, r.y - 37, 36, 37);
+      rect(c, "#71918f", r.x - 16, r.y - 35, 32, 2);
+      rect(c, "#395963", r.x - 15, r.y - 32, 30, 27);
+      rect(c, "#183440", r.x - 12, r.y - 29, 24, 19);
+      rect(c, glow, r.x - 2, r.y - 27, 4, 14);
+      rect(c, glow, r.x - 7, r.y - 22, 14, 4);
+      for (let k = 0; k < 4; k++)
+        rect(c, "#9aa99a", r.x - 11 + k * 6, r.y - 7, 3, 2);
+      line(c, glow, r.x + 12, r.y - 35, r.x + 12, r.y - 50);
       text(c, r.done ? "✓" : "+", r.x - 4, r.y - 62, glow, 15);
       if (!r.done) {
         c.strokeStyle = glow;
@@ -297,11 +241,7 @@
         );
     }
     c.globalAlpha = 1;
-    for (let i = 0; i < (quality === "low" ? 18 : 60); i++) {
-      const x = left + ((i * 139 + time * (10 + (i % 5))) % (960 / zoom)),
-        y = (i * 57 + time * 8) % 340;
-      rect(c, p[2], x, y, 1 + (i % 2), 1);
-    }
+    MechWorldArt.foreground(c, b.level.map, time, left, span, quality);
     c.restore();
     text(c, "IRON VEIL / © 2026 HUBLOT CHEUNG", 18, height - 14, "#bdc6b6", 9);
     c.textAlign = "right";

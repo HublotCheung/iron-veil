@@ -134,7 +134,7 @@ const snap = (p) => p.evaluate(() => IRON_VEIL.snapshot());
   assert.equal((await snap(p)).campaign.saved.phase, "complete");
   assert.deepEqual(errors, []);
   console.log(
-    "PASS V6: keyboard clears three chapters, six rescues, two upgrades, saved ending; zero JS errors",
+    "PASS campaign: keyboard clears three chapters, six rescues, two upgrades, saved ending; zero JS errors",
   );
   await browser.close();
 })().catch((e) => {

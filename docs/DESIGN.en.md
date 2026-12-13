@@ -1,9 +1,11 @@
 <!-- IRON VEIL · © 2026 Hublot Cheung · Noncommercial learning · All rights reserved · 侵权必究 -->
-# V6 Game Design — The Long Way Home
+# V7 Game Design — The Long Way Home / Weathered Steel
 
 [中文版](DESIGN.md)
 
 [Architecture and state machines](ARCHITECTURE.md) · [Research and detailed timing / 中文](REDESIGN-v5.md) · [Validation](VALIDATION.md)
+
+V7 preserves the gameplay below while rebuilding its art and UI presentation. Layered Aseprite chassis replace procedural characters; Blender-authored architecture and cached parallax replace scenery; a new design system unifies the hangar, HUD and dialogs. See [V7 presentation design and tool evidence](REBUILD-v7.md) and [V7 validation](VALIDATION-v7.md) for the current implementation.
 
 ## Combat and operation loop
 

@@ -1060,7 +1060,7 @@
           preferences: { ...preferences },
           controls: controls.snapshot(),
           winner: battle.winner,
-          version: "6.0.0",
+          version: "7.0.0",
           campaign:
             battle.mode === "campaign"
               ? {

@@ -1,5 +1,5 @@
 <!-- IRON VEIL · © 2026 Hublot Cheung · 非商业交流学习 · 侵权必究 -->
-# V6 Architecture / 架构设计
+# V7 Architecture / 架构设计
 
 The runtime stays browser-native and offline-capable. Phaser 3.90 owns the scene and display; gameplay state belongs to the independent simulation.
 
@@ -44,12 +44,16 @@ flowchart LR
 | `input.js` | Action definitions, binding validation, deadzone, layout bounds | Combat rules |
 | `controls.js` | Hardware sampling, touch layout editing, remap UI, neutral gate, interruption | Hit detection or skill power |
 | `main.js` | Fixed update loop, lifecycle, locale/preferences, expedition UI/save adapter, event fan-out | A second copy of damage rules |
-| `chassis.js` | Chassis poses, pixel materials, cached map construction | Mutable simulation |
+| `chassis.js` | Select authored Aseprite poses, attack trails and visual state cues | Mutable simulation |
+| `frame-atlas.js` | Twelve RLE sprite sheets, each with five chassis cells | Physics or DOM |
+| `world-art.js` | Cached three-depth scenery, palette, platforms, ground, atmospheric particles | Collision or level geometry |
+| `world-mesh.js` | 500 projected faces from Blender-authored ruins | Runtime 3D state |
+| `style.css`, `input.css`, `campaign.css` | Design tokens / shell, input geometry, campaign-specific HUD | Simulation or storage |
 | `art.js` | Viewport composition, particles, projectile appearances, Aseprite frame cache | HP or progression |
 | `audio.js` | Synth voices, metallic transients, exploration/combat/boss music, separate gain controls | Essential gameplay information available only by sound |
 | `i18n.js`, `control-i18n.js`, `v5-i18n.js`, `v6-i18n.js` | EN / zh-CN / zh-TW content | Mode-specific rules |
 
-`main.js` remains the browser composition root. V6 extracts its campaign DOM/save adapter into `campaign-ui.js`; legacy operation UI remains in `main.js`. `Campaign` reuses `Battle.move/hit/cast`, while owning multi-target contacts, projectile dispatch and campaign-specific ultimate damage. Horizontal bounds are instance properties rather than arena constants. This preserves old arena behavior without forcing a new engine or dependencies.
+`main.js` remains the browser composition root. `campaign-ui.js` owns the campaign DOM/save adapter; legacy operation UI remains in `main.js`. V7 replaces the old procedural chassis and layered CSS overrides with authored sprite data and three focused style modules. Campaign and arena share `world-art.js`. `Campaign` still reuses `Battle.move/hit/cast`; its simulation and save schemas are unchanged.
 
 ## Campaign state and persistence
 
@@ -103,11 +107,14 @@ Existing `iron-veil-v2`, language and control preference keys stay compatible. `
 
 The six 48×48 frames are rasterized once to offscreen canvases and reused for each impact. No PNG network fetch or CORS dependency is added to the runtime. PNG sprite-sheet documentation is not loaded by the game. Pixel data and source files are original and attributed.
 
-V6 adds `build-enemies.lua → sentinels.aseprite → enemy-frames.js` (eight 128×72 frames, scout/sentry halves), plus `build-relay.py → relay.blend → captured MCP projected faces → import-relay.py → relay-mesh.js`. The Blender source contains a separate authored scene and ships in the offline archive; the browser only needs the 200 projected polygon records. See [asset provenance](../assets/README.md).
+V7 uses `build-frames-v7.lua → frames-v7.aseprite → frame-atlas.js` (twelve 800×176 sheets, each containing five 160×176 cells, three editable layers). The data uses horizontal RLE runs and is decoded once into canvas surfaces.
+
+`build-enemies.lua → sentinels.aseprite → enemy-frames.js` now produces eight 192×96 frames with two layers. `build-ruins.py → ruins-v7.blend → captured MCP faces → import-world.py → world-mesh.js` supplies causeway, foundry and terminus assets: 100 components, 500 faces. The V6 relay (40 components / 200 faces) and impact sprites remain compatible. See [asset provenance](../assets/README.md).
 
 ## Budgets and accessibility
 
-- Simulation: 60 Hz; HUD: 20 Hz; arena scenery cached; campaign parallax rendered per frame with offscreen culling.
+- Simulation: 60 Hz; HUD: 20 Hz; three 1920×420 cached parallax layers per visited theme, culled and composited each frame.
+- Chassis cache: twelve 800×176 RGBA canvases (~6.4 MiB pixels). Scenery is built lazily once per theme. No animation-frame network requests.
 - Particle cap: 850 high / 180 low, including flash/ring/damage labels.
 - Impact cache: 6 × 48 × 48 RGBA surfaces; temporary render objects are not persisted.
 - Effects: at most 16 concurrent tonal voices, 35 ms same-event throttle, metallic tail ≤130 ms. Music uses separately enveloped short notes scheduled one beat at a time; exploration/combat/boss beat intervals are 650/400/310 ms.
